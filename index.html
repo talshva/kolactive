@@ -353,7 +353,7 @@ if(typeof module!=='undefined'&&typeof document==='undefined')module.exports={SO
 (function(){
 const PAL={k:'#17112b',w:'#f6efe2',r:'#ff5d73',y:'#ffc94d',g:'#9aa0b5',b:'#4fa3ff',o:'#e8a15a',d:'#8a5a3c',s:'#d9deea',p:'#b07cff'};
 const SOLF={he:['דו','רה','מי','פה','סול','לה','סי','דו'],en:['Do','Re','Mi','Fa','Sol','La','Ti','Do']},SCALE=[0,2,4,5,7,9,11,12];
-const T={he:{sub:'כל קול הוא כלי',tagline:'כל אחד שר סולם קצר לכלי שלו, והלהקה מנגנת שיר בקולות שלכם.',solo:'לבד',party:'טלפון אחד',online:'אונליין',onlineHint:'כל אחד בטלפון שלו. אחד פותח חדר, והשאר מצטרפים עם קוד, קישור או QR.',yourName:'השם שלכם',hostGame:'פתחו חדר',orJoin:'או הצטרפו עם קוד',joinGame:'הצטרפו',room:'החדר שלכם',copyLink:'העתק קישור',share:'שתף',copied:'הקישור הועתק.',startGame:'התחילו',imDone:'סיימתי להקליט',leave:'צאו מהחדר',needTwo:'צריך לפחות שני שחקנים כדי להתחיל.',readyToStart:'כולם כאן? לחצו התחילו.',waitHost:'מחכים שהמארח יתחיל.',yourInst:'הכלי שלכם:',recHint:'הקליטו את הכלי שלכם למטה, ואז לחצו סיימתי.',waitOthers:'נשלח. מחכים לשאר הלהקה.',bandReady:'הלהקה מוכנה',hostPick:'בחרו שיר ולחצו נגן. כולם ישמעו אותו בטלפון שלהם.',hostPicks:'המארח בוחר שיר.',connecting:'מתחבר…',noRoom:'לא מצאנו חדר עם הקוד הזה.',netErr:'החיבור נכשל. בדקו את הרשת ונסו שוב.',hostLeft:'המארח סגר את החדר.',roomClosed:'החדר מלא, או שהמשחק כבר התחיל.',recordFirst:'הקליטו לפחות צליל אחד לפני שמסיימים.',player:'שחקן',hostTag:'מארח',recTag:'מקליט…',doneTag:'מוכן',soloHint:'אתם מקליטים את כל הכלים בעצמכם.',partyHint:'כלי אחד לכל אחד: כותבים שם, מקליטים ומעבירים את הטלפון.',
+const T={he:{sub:'כל קול הוא כלי',tagline:'כל אחד שר סולם קצר לכלי שלו, והלהקה מנגנת שיר בקולות שלכם.',solo:'לבד',party:'טלפון אחד',online:'אונליין',onlineHint:'כל אחד בטלפון שלו. אחד פותח חדר, והשאר מצטרפים עם קוד, קישור או QR.',yourName:'השם שלכם',hostGame:'פתחו חדר',orJoin:'או הצטרפו עם קוד',joinGame:'הצטרפו',room:'החדר שלכם',copyLink:'העתק קישור',share:'שתף',copied:'הקישור הועתק.',startGame:'התחילו',imDone:'סיימתי להקליט',leave:'צאו מהחדר',needTwo:'צריך לפחות שני שחקנים כדי להתחיל.',readyToStart:'כולם כאן? לחצו התחילו.',waitHost:'מחכים שהמארח יתחיל.',yourInst:'הכלי שלכם:',recHint:'הקליטו את הכלי שלכם למטה, ואז לחצו סיימתי.',waitOthers:'נשלח. מחכים לשאר הלהקה.',bandReady:'הלהקה מוכנה',hostPick:'בחרו שיר ולחצו נגן. כולם ישמעו אותו בטלפון שלהם.',hostPicks:'המארח בוחר שיר.',connecting:'מתחבר…',noRoom:'לא מצאנו חדר עם הקוד הזה. בדקו את הקוד, ושהדף של המארח פתוח והמסך שלו דולק.',noDirect:'מצאנו את החדר, אבל החיבור הישיר בין המכשירים נכשל. נסו כששני המכשירים על אותה רשת Wi-Fi.',keepOpen:'השאירו את הדף הזה פתוח והמסך דולק עד סוף המשחק.',netErr:'החיבור נכשל. בדקו את הרשת ונסו שוב.',hostLeft:'המארח סגר את החדר.',roomClosed:'החדר מלא, או שהמשחק כבר התחיל.',recordFirst:'הקליטו לפחות צליל אחד לפני שמסיימים.',player:'שחקן',hostTag:'מארח',recTag:'מקליט…',doneTag:'מוכן',soloHint:'אתם מקליטים את כל הכלים בעצמכם.',partyHint:'כלי אחד לכל אחד: כותבים שם, מקליטים ומעבירים את הטלפון.',
  micBlocked:'המיקרופון חסום בתצוגה הזו. אפשר להעלות קובץ קול בכפתור ⤒, או לפתוח את המשחק באתר משלכם כדי להקליט ישירות.',
  how:'בכלים עם סולם: לוחצים על צליל, שומעים אותו ושרים אותו בחזרה. ממשיכים לצליל הבא רק כשאתם מוכנים.',again:'שוב',next:'הבא',finish:'סיום',gotIt:'הוקלט:',nextOrRedo:'הבא, או שוב?',scaleDone:'הסולם מוכן.',
  mel:'שירה',melRole:'המנגינה הראשית, בקול שלכם',trp:'חצוצרה',trpRole:'קול שני שמלווה את המנגינה',gtr:'גיטרה',gtrRole:'פריטה על האקורדים',keys:'קלידים',keysRole:'אקורדים ארוכים ברקע',bass:'בס',bassRole:'הצלילים הנמוכים',drums:'תופים',drumsRole:'שישה צלילים שונים לקצב',drums3Role:'שלושה צלילים לקצב',
@@ -364,7 +364,7 @@ const T={he:{sub:'כל קול הוא כלי',tagline:'כל אחד שר סולם 
  demo:'שמעו דוגמה',mine:'הוקלט',nopitch:'בלי תו ברור',notes:'צלילים',who:'מי מנגן?',recA:'הקלט',playA:'השמע',upA:'העלה קובץ',
  pick:'בחרו שיר ולחצו נגן.',playBtn:'נגן',stop:'עצור',guess:'נחשו שיר',guessing:'איזה שיר זה? לחצו על השם שלו.',right:'נכון! זה היה',wrong:'לא, נסו שוב.',
  listen:'הקשיבו:',yourTurn:'עכשיו אתם:',recording:'מקליט…',silent:'לא שמענו כלום. נסו שוב, קרוב יותר למיקרופון.',badfile:'לא הצלחנו לקרוא את הקובץ הזה.',saved:'נשמר.'},
-en:{sub:'EVERY VOICE IS AN INSTRUMENT',tagline:'Everyone sings a short scale for their instrument, and the band plays a song in your voices.',solo:'Solo',party:'One phone',online:'Online',onlineHint:'Everyone on their own phone. One person hosts and the rest join with a code, link or QR.',yourName:'Your name',hostGame:'Host a game',orJoin:'or join with a code',joinGame:'Join',room:'Your room',copyLink:'Copy link',share:'Share',copied:'Link copied.',startGame:'Start',imDone:'I am done recording',leave:'Leave room',needTwo:'You need at least two players to start.',readyToStart:'Everyone here? Press Start.',waitHost:'Waiting for the host to start.',yourInst:'Your instrument:',recHint:'Record your instrument below, then press done.',waitOthers:'Sent. Waiting for the rest of the band.',bandReady:'The band is ready',hostPick:'Pick a song and press Play. Everyone hears it on their own phone.',hostPicks:'The host is picking a song.',connecting:'Connecting…',noRoom:'No room found with that code.',netErr:'The connection failed. Check your network and try again.',hostLeft:'The host closed the room.',roomClosed:'The room is full, or the game already started.',recordFirst:'Record at least one sound first.',player:'Player',hostTag:'host',recTag:'recording…',doneTag:'ready',soloHint:'You record every instrument yourself.',partyHint:'One instrument each: type a name, record, pass the phone.',
+en:{sub:'EVERY VOICE IS AN INSTRUMENT',tagline:'Everyone sings a short scale for their instrument, and the band plays a song in your voices.',solo:'Solo',party:'One phone',online:'Online',onlineHint:'Everyone on their own phone. One person hosts and the rest join with a code, link or QR.',yourName:'Your name',hostGame:'Host a game',orJoin:'or join with a code',joinGame:'Join',room:'Your room',copyLink:'Copy link',share:'Share',copied:'Link copied.',startGame:'Start',imDone:'I am done recording',leave:'Leave room',needTwo:'You need at least two players to start.',readyToStart:'Everyone here? Press Start.',waitHost:'Waiting for the host to start.',yourInst:'Your instrument:',recHint:'Record your instrument below, then press done.',waitOthers:'Sent. Waiting for the rest of the band.',bandReady:'The band is ready',hostPick:'Pick a song and press Play. Everyone hears it on their own phone.',hostPicks:'The host is picking a song.',connecting:'Connecting…',noRoom:'No room found with that code. Check the code, and that the host has the page open with the screen on.',noDirect:'We found the room, but the direct link between the devices failed. Try with both devices on the same Wi-Fi.',keepOpen:'Keep this page open and the screen on until the game ends.',netErr:'The connection failed. Check your network and try again.',hostLeft:'The host closed the room.',roomClosed:'The room is full, or the game already started.',recordFirst:'Record at least one sound first.',player:'Player',hostTag:'host',recTag:'recording…',doneTag:'ready',soloHint:'You record every instrument yourself.',partyHint:'One instrument each: type a name, record, pass the phone.',
  micBlocked:'The microphone is blocked in this view. Upload a sound file with the ⤒ button, or open the game on your own site to record directly.',
  how:'For instruments with a scale: tap a note, hear it, then sing it back. Move to the next note only when you are ready.',again:'Again',next:'Next',finish:'Done',gotIt:'Recorded:',nextOrRedo:'Next, or again?',scaleDone:'The scale is ready.',
  mel:'Vocals',melRole:'The main melody, in your voice',trp:'Trumpet',trpRole:'A second voice under the melody',gtr:'Guitar',gtrRole:'Picks through the chords',keys:'Keys',keysRole:'Long chords in the background',bass:'Bass',bassRole:'The low notes',drums:'Drums',drumsRole:'Six different sounds for the beat',drums3Role:'Three sounds for the beat',
@@ -593,16 +593,30 @@ function mockNet(h){ // same-browser transport used by the automated tests (?moc
     send(to,data){post(to,'msg',data)},broadcast(data){post('*','msg',data)},close(){if(bc){post(me==='host'?'*':'host','bye');bc.close();bc=null}}};
 }
 function peerNet(h){
-  let peer,hc;const conns={};
+  let peer,hc,tries=0,opened=false,timer=0;const conns={};
+  // The host must stay reachable on the signalling server for as long as the room is open.
+  const revive=()=>{if(peer&&!peer.destroyed&&peer.disconnected){try{peer.reconnect()}catch(e){}}};
+  const onVis=()=>{if(document.visibilityState==='visible')revive()};
+  // A guest tries a few times: the host may be reconnecting, or the first direct link may fail.
+  const attempt=code=>{if(opened||!peer||peer.destroyed)return;tries++;clearTimeout(timer);
+    try{if(hc)hc.close()}catch(e){}
+    hc=peer.connect('kolactive-'+code,{reliable:true});const c=hc;
+    c.on('open',()=>{if(c!==hc)return;opened=true;clearTimeout(timer);h.onOpen()});c.on('data',d=>h.onMsg('host',d));c.on('close',()=>{if(opened&&c===hc)h.onLeave('host')});
+    timer=setTimeout(()=>{if(opened)return;if(tries<3)attempt(code);else h.onError('no-direct')},5000)};
   return{
-    host(code){peer=new Peer('kolactive-'+code);peer.on('open',h.onOpen);peer.on('error',e=>h.onError(e.type));
+    host(code){peer=new Peer('kolactive-'+code);peer.on('open',h.onOpen);peer.on('error',e=>h.onError(e.type));peer.on('disconnected',()=>setTimeout(revive,800));document.addEventListener('visibilitychange',onVis);
       peer.on('connection',c=>{conns[c.peer]=c;c.on('open',()=>h.onJoin(c.peer));c.on('data',d=>h.onMsg(c.peer,d));c.on('close',()=>{delete conns[c.peer];h.onLeave(c.peer)})})},
-    join(code){peer=new Peer();peer.on('error',e=>h.onError(e.type));
-      peer.on('open',()=>{hc=peer.connect('kolactive-'+code,{reliable:true});hc.on('open',h.onOpen);hc.on('data',d=>h.onMsg('host',d));hc.on('close',()=>h.onLeave('host'))})},
-    send(to,data){const c=to==='host'?hc:conns[to];if(c&&c.open)c.send(data)},broadcast(data){for(const k in conns)if(conns[k].open)conns[k].send(data)},close(){try{if(peer)peer.destroy()}catch(e){}}};
+    join(code){peer=new Peer();peer.on('open',()=>attempt(code));peer.on('disconnected',()=>setTimeout(revive,800));document.addEventListener('visibilitychange',onVis);
+      peer.on('error',e=>{if(opened)return;if(e.type==='peer-unavailable'){clearTimeout(timer);if(tries<3)timer=setTimeout(()=>attempt(code),1500);else h.onError('peer-unavailable')}else h.onError(e.type)})},
+    send(to,data){const c=to==='host'?hc:conns[to];if(c&&c.open)c.send(data)},broadcast(data){for(const k in conns)if(conns[k].open)conns[k].send(data)},
+    close(){clearTimeout(timer);document.removeEventListener('visibilitychange',onVis);try{if(peer)peer.destroy()}catch(e){}}};
 }
+// Keep the screen on while in a room, so the phone does not drop the connection by locking.
+let wake=null;
+async function keepAwake(on){try{if(on){if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}else if(wake){await wake.release();wake=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.room)keepAwake(true)});
 function resetRecordings(){S.mine={};S.takes={};S.steps={};S.raw={};S.cur=null;S.sounds=Object.assign({},S.demo)}
-function leaveRoom(why){clearTimeout(joinTimer);if(net){net.close();net=null}if(S.playing)stop();S.room=null;msgKind='';render();$('netMsg').textContent=why||'';$('netMsg').className='msg'+(why?' no':'')}
+function leaveRoom(why){clearTimeout(joinTimer);keepAwake(false);if(net){net.close();net=null}if(S.playing)stop();S.room=null;msgKind='';render();$('netMsg').textContent=why||'';$('netMsg').className='msg'+(why?' no':'')}
 function pushState(){const r=S.room,room={code:r.code,phase:r.phase,players:r.players,auto:S.auto};net.broadcast({t:'state',room});applyState(room)}
 function applyState(room){const r=S.room;if(!r)return;const prev=r.phase;r.phase=room.phase;r.players=room.players;if(!r.host)S.auto=room.auto;
   const me=r.players.find(p=>p.id===r.me);r.inst=me?me.inst:null;if(prev!=='record'&&r.phase==='record')resetRecordings();msgKind='';render()}
@@ -627,12 +641,12 @@ const guestSide={
     if(m.t==='welcome'){r.me=m.you;clearTimeout(joinTimer)}else if(m.t==='closed')leaveRoom(t('roomClosed'));else if(m.t==='state'){if(r.me)applyState(m.room)}
     else if(m.t==='clips'){if(m.by!==r.me)applyClips(m)}else if(m.t==='play'){S.song=m.song;play(m.song)}else if(m.t==='stop')stop()},
   onLeave(){leaveRoom(t('hostLeft'))},
-  onError(type){leaveRoom(t(type==='peer-unavailable'?'noRoom':'netErr'))}};
+  onError(type){if(S.room&&S.room.me)return;leaveRoom(t(type==='peer-unavailable'?'noRoom':type==='no-direct'?'noDirect':'netErr'))}};
 async function openRoom(asHost,code){
-  audio();S.room={code,host:asHost,me:asHost?'host':null,phase:null,players:[],inst:null,sent:false};$('netMsg').textContent=t('connecting');$('netMsg').className='msg';
+  audio();keepAwake(true);S.room={code,host:asHost,me:asHost?'host':null,phase:null,players:[],inst:null,sent:false};$('netMsg').textContent=t('connecting');$('netMsg').className='msg';
   try{if(!MOCK&&!window.Peer)await loadScript(PEER_SRC)}catch(e){leaveRoom(t('netErr'));return}
   net=(MOCK?mockNet:peerNet)(asHost?hostSide:guestSide);
-  if(asHost)net.host(code);else{net.join(code);joinTimer=setTimeout(()=>{if(S.room&&!S.room.me)leaveRoom(t('noRoom'))},MOCK?2500:12000)}
+  if(asHost)net.host(code);else{net.join(code);joinTimer=setTimeout(()=>{if(S.room&&!S.room.me)leaveRoom(t(MOCK?'noRoom':'noDirect'))},MOCK?2500:25000)}
 }
 const roomLink=()=>location.origin+location.pathname+'?room='+S.room.code;
 function drawQR(){const cv=$('qr');cv.hidden=true;(window.qrcode?Promise.resolve():loadScript(QR_SRC)).then(()=>{if(!S.room)return;const q=qrcode(0,'M');q.addData(roomLink());q.make();const n=q.getModuleCount();cv.width=cv.height=n;const c=cv.getContext('2d');
@@ -646,7 +660,7 @@ function renderLobby(){
   for(const p of r.players){const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=p.name+(p.id===r.me?' ★':'');
     if(ph==='lobby')b.textContent=p.id==='host'?t('hostTag'):'';else if(ph==='record'){b.textContent=t(p.done?'doneTag':'recTag');if(p.done)b.className='ok'}else b.textContent=p.inst?t(p.inst):'';
     li.append(a,b);ul.append(li)}
-  $('lobbyHint').textContent=ph==='lobby'?(r.host?t(r.players.length<2?'needTwo':'readyToStart'):t('waitHost')):ph==='record'?t(sent?'waitOthers':'recHint'):t(r.host?'hostPick':'hostPicks');
+  $('lobbyHint').textContent=ph==='lobby'?(r.host?t(r.players.length<2?'needTwo':'readyToStart')+' '+t('keepOpen'):t('waitHost')):ph==='record'?t(sent?'waitOthers':'recHint'):t(r.host?'hostPick':'hostPicks');
   $('startBtn').hidden=!(ph==='lobby'&&r.host);$('startBtn').disabled=r.players.length<2;$('doneBtn').hidden=!(ph==='record'&&!sent);
 }
 $('hostBtn').addEventListener('click',()=>openRoom(true,newCode()));
