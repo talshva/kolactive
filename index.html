@@ -49,12 +49,30 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1;let
 <p class="tag" data-i="tagline">כל אחד שר סולם קצר לכלי שלו, והלהקה מנגנת שיר בקולות שלכם.</p>
 
 <style>
-.seg{display:grid;grid-template-columns:1fr 1fr;--fc:var(--gold);--fd:#7a5a12}
-.seg button{background:none;border:0;padding:10px 8px;font-family:var(--display);font-size:26px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);--fc:var(--gold);--fd:#7a5a12}
+.seg[hidden],.how[hidden],.band[hidden],.player[hidden],.ctl[hidden],.ctl button[hidden],.songs[hidden]{display:none}
+.seg button{background:none;border:0;padding:10px 8px;font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--gold);color:var(--shadow)}
 .modehint{margin:14px 0 0;color:var(--muted);font-size:14px}
 .notice{padding:10px 12px;font-size:14px;--fc:var(--hot);--fd:#6d1f3d;margin:0}
 .notice[hidden],.grp[hidden],.auto[hidden],.modehint[hidden]{display:none}
+.panel{padding:14px 12px;display:flex;flex-direction:column;gap:12px}
+.panel[hidden],.panel [hidden]{display:none}
+.panel h2{font-size:30px;font-weight:800}
+.field{background:var(--stage);border:2px solid var(--line);padding:10px;font-size:18px;width:100%;min-width:0}
+.btn{background:var(--stage);border:2px solid var(--gold);color:var(--gold);padding:10px;font-family:var(--display);font-size:24px;font-weight:800;letter-spacing:.08em}
+.btn.quiet{border-color:var(--line);color:var(--muted);font-size:18px;font-weight:500}
+.btn:disabled{opacity:.4}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.joinrow{display:grid;grid-template-columns:1fr auto;gap:8px}
+#codeIn{font-family:var(--display);font-size:26px;letter-spacing:.3em;text-transform:uppercase;direction:ltr;text-align:center}
+.code{font-family:var(--display);font-size:68px;font-weight:800;line-height:1;letter-spacing:.2em;text-align:center;color:var(--gold);direction:ltr;text-shadow:-2px 0 0 var(--hot),2px 0 0 var(--mint)}
+.qr{width:172px;height:172px;align-self:center;background:#fff;border:10px solid #fff}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.plist li{display:flex;justify-content:space-between;gap:8px;border-bottom:2px dashed var(--line);padding:7px 0}
+.plist span:last-child{color:var(--muted)}
+.plist .ok{color:var(--mint)}
+.or{text-align:center;color:var(--muted);font-size:14px;margin:0}
 .grp{display:flex;align-items:center;gap:10px;margin-top:12px}
 .grp span{flex:1}
 .grp b{font-family:var(--display);font-size:30px;min-width:1.2em;text-align:center}
@@ -62,9 +80,10 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1;let
 .auto[aria-pressed="true"]{border-color:var(--mint);color:var(--mint)}
 </style>
 <section aria-label="Mode">
-  <div class="seg frame">
+  <div class="seg frame" id="seg">
     <button type="button" id="modeSolo" aria-pressed="true" data-i="solo">לבד</button>
-    <button type="button" id="modeParty" aria-pressed="false" data-i="party">חבורה</button>
+    <button type="button" id="modeParty" aria-pressed="false" data-i="party">טלפון אחד</button>
+    <button type="button" id="modeOnline" aria-pressed="false" data-i="online">אונליין</button>
   </div>
   <p class="modehint" id="modeHint" data-i="soloHint">אתם מקליטים את כל הכלים בעצמכם.</p>
   <div class="grp" id="grp" hidden>
@@ -73,6 +92,25 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1;let
   </div>
   <p class="modehint" id="noPlayer" hidden></p>
   <button type="button" class="auto" id="autoBtn" hidden></button>
+</section>
+<section class="panel frame" id="online" hidden aria-label="Online">
+  <label for="myName" data-i="yourName">השם שלכם</label>
+  <input class="field" id="myName" maxlength="14" autocomplete="nickname">
+  <button class="btn" id="hostBtn" type="button" data-i="hostGame">פתחו חדר</button>
+  <p class="or" data-i="orJoin">או הצטרפו עם קוד</p>
+  <div class="joinrow"><input class="field" id="codeIn" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="Room code" placeholder="ABCD"><button class="btn" id="joinBtn" type="button" data-i="joinGame">הצטרפו</button></div>
+  <p class="msg" id="netMsg"></p>
+</section>
+<section class="panel frame" id="lobby" hidden aria-label="Room">
+  <h2 id="lobbyTitle"></h2>
+  <div class="code" id="roomCode"></div>
+  <canvas class="qr px" id="qr" width="1" height="1" hidden></canvas>
+  <div class="two" id="linkRow"><button class="btn quiet" id="copyBtn" type="button" data-i="copyLink">העתק קישור</button><button class="btn quiet" id="shareBtn" type="button" data-i="share">שתף</button></div>
+  <ul class="plist" id="plist"></ul>
+  <p class="modehint" id="lobbyHint" style="margin:0"></p>
+  <button class="btn" id="startBtn" type="button" data-i="startGame" hidden>התחילו</button>
+  <button class="btn" id="doneBtn" type="button" data-i="imDone" hidden>סיימתי להקליט</button>
+  <button class="btn quiet" id="leaveBtn" type="button" data-i="leave">צאו מהחדר</button>
 </section>
 <p class="notice frame" id="micNotice" hidden data-i="micBlocked">המיקרופון חסום בתצוגה הזו. אפשר להעלות קובץ קול בכפתור ⤒, או לפתוח את המשחק באתר משלכם כדי להקליט ישירות.</p>
 
@@ -117,7 +155,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1;let
 .row.recording .meter{animation:fill var(--recms,1.5s) linear forwards}
 @keyframes fill{to{transform:scaleX(1)}}
 </style>
-<p class="how" data-i="how">בכלים עם סולם: לוחצים על צליל, שומעים אותו ושרים אותו בחזרה. ממשיכים לצליל הבא רק כשאתם מוכנים.</p>
+<p class="how" id="how" data-i="how">בכלים עם סולם: לוחצים על צליל, שומעים אותו ושרים אותו בחזרה. ממשיכים לצליל הבא רק כשאתם מוכנים.</p>
 <section class="band" id="band" aria-label="Band"></section>
 <input type="file" id="file" accept="audio/*" hidden>
 
@@ -137,12 +175,12 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1;let
 .msg{min-height:1.4em;margin:0;font-size:14px;color:var(--muted)}
 .msg.ok{color:var(--mint)}.msg.no{color:var(--hot)}
 </style>
-<section class="player" aria-label="Player">
+<section class="player" id="player" aria-label="Player">
   <div class="pin">
     <p class="msg" id="msg" data-i="pick">בחרו שיר ולחצו נגן.</p>
     <div class="songs" id="songs"></div>
     <div class="bar"><i id="prog"></i></div>
-    <div class="ctl">
+    <div class="ctl" id="ctl">
       <button class="big" id="playBtn" type="button" data-i="playBtn">נגן</button>
       <button class="big alt" id="guessBtn" type="button" data-i="guess">נחשו שיר</button>
     </div>
@@ -315,7 +353,7 @@ if(typeof module!=='undefined'&&typeof document==='undefined')module.exports={SO
 (function(){
 const PAL={k:'#17112b',w:'#f6efe2',r:'#ff5d73',y:'#ffc94d',g:'#9aa0b5',b:'#4fa3ff',o:'#e8a15a',d:'#8a5a3c',s:'#d9deea',p:'#b07cff'};
 const SOLF={he:['דו','רה','מי','פה','סול','לה','סי','דו'],en:['Do','Re','Mi','Fa','Sol','La','Ti','Do']},SCALE=[0,2,4,5,7,9,11,12];
-const T={he:{sub:'כל קול הוא כלי',tagline:'כל אחד שר סולם קצר לכלי שלו, והלהקה מנגנת שיר בקולות שלכם.',solo:'לבד',party:'חבורה',soloHint:'אתם מקליטים את כל הכלים בעצמכם.',partyHint:'כלי אחד לכל אחד: כותבים שם, מקליטים ומעבירים את הטלפון.',
+const T={he:{sub:'כל קול הוא כלי',tagline:'כל אחד שר סולם קצר לכלי שלו, והלהקה מנגנת שיר בקולות שלכם.',solo:'לבד',party:'טלפון אחד',online:'אונליין',onlineHint:'כל אחד בטלפון שלו. אחד פותח חדר, והשאר מצטרפים עם קוד, קישור או QR.',yourName:'השם שלכם',hostGame:'פתחו חדר',orJoin:'או הצטרפו עם קוד',joinGame:'הצטרפו',room:'החדר שלכם',copyLink:'העתק קישור',share:'שתף',copied:'הקישור הועתק.',startGame:'התחילו',imDone:'סיימתי להקליט',leave:'צאו מהחדר',needTwo:'צריך לפחות שני שחקנים כדי להתחיל.',readyToStart:'כולם כאן? לחצו התחילו.',waitHost:'מחכים שהמארח יתחיל.',yourInst:'הכלי שלכם:',recHint:'הקליטו את הכלי שלכם למטה, ואז לחצו סיימתי.',waitOthers:'נשלח. מחכים לשאר הלהקה.',bandReady:'הלהקה מוכנה',hostPick:'בחרו שיר ולחצו נגן. כולם ישמעו אותו בטלפון שלהם.',hostPicks:'המארח בוחר שיר.',connecting:'מתחבר…',noRoom:'לא מצאנו חדר עם הקוד הזה.',netErr:'החיבור נכשל. בדקו את הרשת ונסו שוב.',hostLeft:'המארח סגר את החדר.',roomClosed:'החדר מלא, או שהמשחק כבר התחיל.',recordFirst:'הקליטו לפחות צליל אחד לפני שמסיימים.',player:'שחקן',hostTag:'מארח',recTag:'מקליט…',doneTag:'מוכן',soloHint:'אתם מקליטים את כל הכלים בעצמכם.',partyHint:'כלי אחד לכל אחד: כותבים שם, מקליטים ומעבירים את הטלפון.',
  micBlocked:'המיקרופון חסום בתצוגה הזו. אפשר להעלות קובץ קול בכפתור ⤒, או לפתוח את המשחק באתר משלכם כדי להקליט ישירות.',
  how:'בכלים עם סולם: לוחצים על צליל, שומעים אותו ושרים אותו בחזרה. ממשיכים לצליל הבא רק כשאתם מוכנים.',again:'שוב',next:'הבא',finish:'סיום',gotIt:'הוקלט:',nextOrRedo:'הבא, או שוב?',scaleDone:'הסולם מוכן.',
  mel:'שירה',melRole:'המנגינה הראשית, בקול שלכם',trp:'חצוצרה',trpRole:'קול שני שמלווה את המנגינה',gtr:'גיטרה',gtrRole:'פריטה על האקורדים',keys:'קלידים',keysRole:'אקורדים ארוכים ברקע',bass:'בס',bassRole:'הצלילים הנמוכים',drums:'תופים',drumsRole:'שישה צלילים שונים לקצב',drums3Role:'שלושה צלילים לקצב',
@@ -326,7 +364,7 @@ const T={he:{sub:'כל קול הוא כלי',tagline:'כל אחד שר סולם 
  demo:'שמעו דוגמה',mine:'הוקלט',nopitch:'בלי תו ברור',notes:'צלילים',who:'מי מנגן?',recA:'הקלט',playA:'השמע',upA:'העלה קובץ',
  pick:'בחרו שיר ולחצו נגן.',playBtn:'נגן',stop:'עצור',guess:'נחשו שיר',guessing:'איזה שיר זה? לחצו על השם שלו.',right:'נכון! זה היה',wrong:'לא, נסו שוב.',
  listen:'הקשיבו:',yourTurn:'עכשיו אתם:',recording:'מקליט…',silent:'לא שמענו כלום. נסו שוב, קרוב יותר למיקרופון.',badfile:'לא הצלחנו לקרוא את הקובץ הזה.',saved:'נשמר.'},
-en:{sub:'EVERY VOICE IS AN INSTRUMENT',tagline:'Everyone sings a short scale for their instrument, and the band plays a song in your voices.',solo:'Solo',party:'Group',soloHint:'You record every instrument yourself.',partyHint:'One instrument each: type a name, record, pass the phone.',
+en:{sub:'EVERY VOICE IS AN INSTRUMENT',tagline:'Everyone sings a short scale for their instrument, and the band plays a song in your voices.',solo:'Solo',party:'One phone',online:'Online',onlineHint:'Everyone on their own phone. One person hosts and the rest join with a code, link or QR.',yourName:'Your name',hostGame:'Host a game',orJoin:'or join with a code',joinGame:'Join',room:'Your room',copyLink:'Copy link',share:'Share',copied:'Link copied.',startGame:'Start',imDone:'I am done recording',leave:'Leave room',needTwo:'You need at least two players to start.',readyToStart:'Everyone here? Press Start.',waitHost:'Waiting for the host to start.',yourInst:'Your instrument:',recHint:'Record your instrument below, then press done.',waitOthers:'Sent. Waiting for the rest of the band.',bandReady:'The band is ready',hostPick:'Pick a song and press Play. Everyone hears it on their own phone.',hostPicks:'The host is picking a song.',connecting:'Connecting…',noRoom:'No room found with that code.',netErr:'The connection failed. Check your network and try again.',hostLeft:'The host closed the room.',roomClosed:'The room is full, or the game already started.',recordFirst:'Record at least one sound first.',player:'Player',hostTag:'host',recTag:'recording…',doneTag:'ready',soloHint:'You record every instrument yourself.',partyHint:'One instrument each: type a name, record, pass the phone.',
  micBlocked:'The microphone is blocked in this view. Upload a sound file with the ⤒ button, or open the game on your own site to record directly.',
  how:'For instruments with a scale: tap a note, hear it, then sing it back. Move to the next note only when you are ready.',again:'Again',next:'Next',finish:'Done',gotIt:'Recorded:',nextOrRedo:'Next, or again?',scaleDone:'The scale is ready.',
  mel:'Vocals',melRole:'The main melody, in your voice',trp:'Trumpet',trpRole:'A second voice under the melody',gtr:'Guitar',gtrRole:'Picks through the chords',keys:'Keys',keysRole:'Long chords in the background',bass:'Bass',bassRole:'The low notes',drums:'Drums',drumsRole:'Six different sounds for the beat',drums3Role:'Three sounds for the beat',
@@ -339,15 +377,22 @@ en:{sub:'EVERY VOICE IS AN INSTRUMENT',tagline:'Everyone sings a short scale for
  listen:'Listen:',yourTurn:'Your turn:',recording:'Recording…',silent:'We heard nothing. Try again, closer to the microphone.',badfile:'We could not read that file.',saved:'Saved.'}};
 const INSTR=[{id:'mel',sounds:['mel']},{id:'trp',sounds:['trp']},{id:'gtr',sounds:['gtr']},{id:'keys',sounds:['keys']},{id:'bass',sounds:['bass']},{id:'drums',sounds:['kick','snare','hat','tom','crash','ride']}];
 const PRIO=['mel','drums','bass','gtr','trp','keys'],PARTS=['mel','trp','gtr','keys','bass'],MAXSEC={crash:1.2,ride:.9};
-const KIT3=['kick','snare','hat'],soundsOf=i=>S.mode==='party'&&i.id==='drums'?KIT3:i.sounds;
-const shown=()=>S.mode==='party'?INSTR.filter(i=>PRIO.indexOf(i.id)<S.n):INSTR;
+const KIT3=['kick','snare','hat'],soundsOf=i=>S.mode!=='solo'&&i.id==='drums'?KIT3:i.sounds;
+const inRoom=()=>S.mode==='online'&&S.room&&S.room.phase;
+const shown=()=>S.mode==='party'?INSTR.filter(i=>PRIO.indexOf(i.id)<S.n):S.mode==='online'?INSTR.filter(i=>inRoom()&&S.room.phase==='record'&&i.id===S.room.inst):INSTR;
+// Which instruments have a person behind them (drawn at full strength on the stage).
+function stageActive(){if(S.mode!=='online')return shown();const r=S.room;if(!inRoom()||r.phase==='lobby')return INSTR;return INSTR.filter(i=>r.players.some(p=>p.inst===i.id))}
+function activeSounds(){const on={};
+  if(inRoom()){const has={};for(const p of S.room.players)if(p.inst)has[p.inst]=1;
+    for(const i of INSTR)for(const q of i.sounds)if(has[i.id]?(i.id!=='drums'||KIT3.includes(q)||S.auto):S.auto)on[q]=1;return on}
+  const lim=S.mode==='party'&&!S.auto&&!S.guess;for(const i of (lim?shown():INSTR))for(const q of (lim?soundsOf(i):i.sounds))on[q]=1;return on}
 const PITCHED={mel:1,trp:1,gtr:1,keys:1,bass:1},SPR={mel:'mic',trp:'trumpet',gtr:'guitar',keys:'keys',bass:'bass',drums:'kick',kick:'kick',snare:'snare',hat:'hat',tom:'tom',crash:'crash',ride:'ride'};
 const VOL={mel:.9,trp:.45,gtr:.38,keys:.26,bass:.7,kick:.95,snare:.7,hat:.3,tom:.75,crash:.45,ride:.32},TARGET={mel:1,trp:1.4,gtr:1,keys:1,bass:.5};
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // S.sounds[id] is {zones:[sample,...]} for scale instruments and a single sample for drums.
-const S={lang:'he',mode:'solo',song:'twinkle',sounds:{},demo:{},mine:{},steps:{},takes:{},cur:null,names:{},playing:false,guess:null,n:4,auto:true};
-try{const p=JSON.parse(localStorage.getItem('kolactive')||'{}');if(T[p.lang])S.lang=p.lang;if(p.mode)S.mode=p.mode;if(p.names)S.names=p.names;if(p.n>=2&&p.n<=6)S.n=p.n;if(p.auto===false)S.auto=false}catch(e){}
-const save=()=>{try{localStorage.setItem('kolactive',JSON.stringify({lang:S.lang,mode:S.mode,names:S.names,n:S.n,auto:S.auto}))}catch(e){}};
+const S={lang:'he',mode:'solo',song:'twinkle',sounds:{},demo:{},mine:{},steps:{},takes:{},raw:{},cur:null,room:null,myName:'',names:{},playing:false,guess:null,n:4,auto:true};
+try{const p=JSON.parse(localStorage.getItem('kolactive')||'{}');if(T[p.lang])S.lang=p.lang;if(p.mode)S.mode=p.mode;if(p.names)S.names=p.names;if(p.n>=2&&p.n<=6)S.n=p.n;if(p.auto===false)S.auto=false;if(p.myName)S.myName=String(p.myName).slice(0,14)}catch(e){}
+const save=()=>{try{localStorage.setItem('kolactive',JSON.stringify({lang:S.lang,mode:S.mode,names:S.names,n:S.n,auto:S.auto,myName:S.myName}))}catch(e){}};
 const t=k=>T[S.lang][k]||k;
 let ctx=null,master=null,live=[],raf=0,msgKind='',busy=false,upTarget=null;const jump={};
 
@@ -364,7 +409,7 @@ function drawScene(){
   for(let x=0;x<8;x++){c.fillStyle=x%3===1?'#8f2447':'#6d1f3d';c.fillRect(x,0,1,60);c.fillRect(W-1-x,0,1,60)}
   c.fillStyle='#ffc94d';c.fillRect(0,0,W,2);c.fillStyle='#7a5a12';c.fillRect(0,2,W,1);
   c.fillStyle='#e8a15a';c.fillRect(0,58,W,1);c.fillStyle='#8a5a3c';c.fillRect(0,59,W,H-59);c.fillStyle='#6f4630';for(let x=6;x<W;x+=18)c.fillRect(x,60,1,H-60);
-  const act=shown();
+  const act=stageActive();
   INSTR.forEach((ins,i)=>{const x=12+i*20+2,up=jump[ins.id]>now?3:0;c.globalAlpha=act.includes(ins)?1:.3;c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x+2,57,12,1);blit(c,SPR[ins.id],x,42-up)});c.globalAlpha=1;
 }
 function statusOf(id){if(!S.mine[id])return{txt:'',mine:false};const s=S.sounds[id];let x=t('mine');
@@ -376,8 +421,12 @@ function render(){
   $('mark').innerHTML=S.lang==='he'?'<b>קול</b>אקטיב':'<b>Kol</b>Active';
   $('langBtn').textContent=S.lang==='he'?'EN':'עב';
   document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});
-  $('modeSolo').setAttribute('aria-pressed',S.mode==='solo');$('modeParty').setAttribute('aria-pressed',S.mode==='party');
-  $('modeHint').textContent=t(S.mode==='solo'?'soloHint':'partyHint');
+  $('modeSolo').setAttribute('aria-pressed',S.mode==='solo');$('modeParty').setAttribute('aria-pressed',S.mode==='party');$('modeOnline').setAttribute('aria-pressed',S.mode==='online');
+  const online=S.mode==='online',room=inRoom()?S.room:null,ph=room&&room.phase;
+  $('modeHint').textContent=t(S.mode+'Hint');$('seg').hidden=$('modeHint').hidden=!!room;
+  $('online').hidden=!online||!!room;$('lobby').hidden=!room;$('how').hidden=$('band').hidden=online&&ph!=='record';
+  $('player').hidden=online&&ph!=='ready';$('guessBtn').hidden=online;$('ctl').hidden=$('songs').hidden=!!room&&!room.host;$('ctl').style.gridTemplateColumns=online?'1fr':'';
+  if(room)renderLobby();
   $('playBtn').textContent=t(S.playing?'stop':'playBtn');
   const party=S.mode==='party',act=shown(),rest=INSTR.filter(i=>!act.includes(i));
   $('grp').hidden=!party;$('nVal').textContent=S.n;$('noPlayer').hidden=$('autoBtn').hidden=!party;
@@ -386,7 +435,7 @@ function render(){
   for(const ins of act){
     const card=document.createElement('article');card.className='card frame';
     const head=document.createElement('div');head.className='chead';
-    const tt=document.createElement('div');tt.innerHTML='<h2></h2><p class="role"></p>';tt.firstChild.textContent=t(ins.id);tt.lastChild.textContent=t(party&&ins.id==='drums'?'drums3Role':ins.id+'Role');
+    const tt=document.createElement('div');tt.innerHTML='<h2></h2><p class="role"></p>';tt.firstChild.textContent=t(ins.id);tt.lastChild.textContent=t(S.mode!=='solo'&&ins.id==='drums'?'drums3Role':ins.id+'Role');
     const who=document.createElement('input');who.className='who';who.id='who-'+ins.id;who.placeholder=t('who');who.setAttribute('aria-label',t('who'));who.maxLength=14;who.value=S.names[ins.id]||'';who.hidden=!party;
     who.addEventListener('input',()=>{S.names[ins.id]=who.value;save()});
     head.append(tt,who);card.append(head);
@@ -401,7 +450,7 @@ function render(){
       const chips=document.createElement('div');chips.className='chips';chips.append(ex,chip);mid.append(hp,chips);
       const acts=document.createElement('div');acts.className='acts';
       const mk=(cls,label,sym,fn)=>{const b=document.createElement('button');b.type='button';b.className='ib '+cls;b.setAttribute('aria-label',label+' · '+t(id));b.textContent=sym;b.addEventListener('click',fn);return b};
-      acts.append(mk('rec',t('recA'),'●',()=>PITCHED[id]?recNote(id,firstEmpty(id)):record(id)),mk('',t('playA'),'▶',()=>preview(id)),mk('',t('upA'),'⤒',()=>{upTarget=id;$('file').click()}));
+      acts.append(mk('rec',t('recA'),'●',()=>PITCHED[id]?recNote(id,firstEmpty(id)):record(id)),mk('',t('playA'),'▶',()=>preview(id)));if(!online)acts.append(mk('',t('upA'),'⤒',()=>{upTarget=id;$('file').click()}));
       row.append(cv,mid,acts);
       if(PITCHED[id]){const sb=document.createElement('div');sb.className='steps';sb.id='steps-'+id;SOLF[S.lang].forEach((n,k)=>{const e=document.createElement('button');e.type='button';e.textContent=n;e.setAttribute('aria-label',t('recA')+' '+n+' · '+t(id));e.addEventListener('click',()=>recNote(id,k));sb.append(e)});
         const nav=document.createElement('div');nav.className='nav';nav.id='nav-'+id;nav.hidden=true;row.append(sb,nav)}
@@ -412,7 +461,7 @@ function render(){
   }
   const sg=$('songs');sg.textContent='';
   for(const s of SONGS){const b=document.createElement('button');b.type='button';b.textContent=s[S.lang];b.setAttribute('aria-pressed',!S.guess&&S.song===s.id);b.addEventListener('click',()=>pickSong(s.id));sg.append(b)}
-  if(!msgKind)say(t(S.guess?'guessing':'pick'));
+  if(!msgKind)say(t(S.guess?'guessing':room?(room.host?'hostPick':'hostPicks'):'pick'));
   showNav();drawScene();
 }
 
@@ -459,8 +508,8 @@ function capture(stream,ms,row){return new Promise(res=>{const chunks=[],rec=new
 async function record(id){
   if(busy)return;audio();if(S.playing)stop();const stream=await getMic();if(!stream)return;busy=true;
   say(t('recording'),'no');const ab=await capture(stream,MAXSEC[id]?1500:1000,$('row-'+id));stream.getTracks().forEach(tr=>tr.stop());busy=false;
-  let snd=null;try{snd=await toSample(id,ab)}catch(e){}
-  if(!snd){say(t('silent'),'no');return}setMine(id,snd);
+  const rawCopy=ab.slice(0);let snd=null;try{snd=await toSample(id,ab)}catch(e){}
+  if(!snd){say(t('silent'),'no');return}S.raw[id]=rawCopy;setMine(id,snd);
 }
 // Scale instruments are recorded one note at a time, at the player's pace: hear the note, sing it back, then choose Next or Again.
 const zonesOf=id=>(S.takes[id]||[]).filter(Boolean);
@@ -481,9 +530,9 @@ async function recNote(id,k){
   if(!stream){st[k]=tk[k]?'ok':'';busy=false;paintSteps(id);showNav();return}
   say(t('yourTurn')+' '+name,'no');
   const ab=await capture(stream,1200,$('row-'+id));stream.getTracks().forEach(tr=>tr.stop());
-  let snd=null;try{snd=await toSample(id,ab)}catch(e){}
+  const rawCopy=ab.slice(0);let snd=null;try{snd=await toSample(id,ab)}catch(e){}
   busy=false;
-  if(snd){tk[k]=snd;st[k]='ok';S.sounds[id]={zones:zonesOf(id)};S.mine[id]=true;const c=$('st-'+id),so=statusOf(id);if(c){c.textContent=so.txt;c.hidden=false}
+  if(snd){tk[k]=snd;(S.raw[id]=S.raw[id]||[])[k]=rawCopy;st[k]='ok';S.sounds[id]={zones:zonesOf(id)};S.mine[id]=true;const c=$('st-'+id),so=statusOf(id);if(c){c.textContent=so.txt;c.hidden=false}
     hit(snd,ctx.currentTime+.05,null,1,.8);say(t('gotIt')+' '+name+'. '+(k<7?t('nextOrRedo'):t('scaleDone')),'ok')}
   else{st[k]=tk[k]?'ok':'bad';say(t('silent'),'no')}
   paintSteps(id);showNav();
@@ -496,7 +545,7 @@ $('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target
 let timeline=[],tIdx=0,tStart=0,tEnd=0;
 function play(songId){
   audio();stop();const song=SONGS.find(s=>s.id===songId),arr=buildSong(song),spb=60/song.tempo,t0=ctx.currentTime+.15;timeline=[];
-  const on={},lim=S.mode==='party'&&!S.auto&&!S.guess;for(const i of (lim?shown():INSTR))for(const q of (lim?soundsOf(i):i.sounds))on[q]=1;
+  const on=activeSounds();
   for(const part of PARTS){
     const ev=arr.ev.filter(e=>e.s===part);if(!ev.length||!on[part])continue;const v=S.sounds[part],sh=partShift(ev.map(e=>e.m),voiceBase(v),TARGET[part]);
     for(const e of ev){playNote(v,t0+e.t*spb,e.d*spb*.92,e.m+sh,VOL[part]);timeline.push([t0+e.t*spb,part])}
@@ -515,16 +564,107 @@ function pickSong(id){
   if(S.guess){if(id===S.guess){const s=SONGS.find(x=>x.id===id);S.song=id;S.guess=null;msgKind='x';render();say(t('right')+' '+s[S.lang]+'.','ok')}else say(t('wrong'),'no');return}
   S.song=id;msgKind='';render();
 }
-$('playBtn').addEventListener('click',()=>{if(S.playing){stop();return}play(S.guess||S.song)});
+$('playBtn').addEventListener('click',()=>{const r=inRoom()&&S.room.host;if(S.playing){stop();if(r)net.broadcast({t:'stop'});return}if(r)net.broadcast({t:'play',song:S.song});play(S.guess||S.song)});
 $('guessBtn').addEventListener('click',()=>{const pool=SONGS.filter(s=>s.id!==S.guess);S.guess=pool[Math.floor(Math.random()*pool.length)].id;msgKind='';render();play(S.guess)});
 $('langBtn').addEventListener('click',()=>{S.lang=S.lang==='he'?'en':'he';msgKind='';save();render()});
 $('modeSolo').addEventListener('click',()=>{S.mode='solo';save();render()});
 $('modeParty').addEventListener('click',()=>{S.mode='party';save();render()});
+$('modeOnline').addEventListener('click',()=>{S.mode='online';msgKind='';save();render()});
 $('nMinus').addEventListener('click',()=>{S.n=Math.max(2,S.n-1);save();render()});
 $('nPlus').addEventListener('click',()=>{S.n=Math.min(6,S.n+1);save();render()});
 $('autoBtn').addEventListener('click',()=>{S.auto=!S.auto;save();render()});
+
+// ---------- online rooms ----------
+// The host's phone is the hub: every player connects to it directly and it passes messages on.
+// Recordings travel as the small compressed originals; each phone decodes them itself.
+const PEER_SRC='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',QR_SRC='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+const QS=new URLSearchParams(location.search),MOCK=QS.has('mock');
+const loadScript=src=>new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=rej;document.head.append(e)});
+const rid=()=>Math.random().toString(36).slice(2,10);
+const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c};
+const toAB=d=>d instanceof ArrayBuffer?d.slice(0):d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength);
+const myName=()=>{const v=$('myName').value.trim().slice(0,14);S.myName=v;save();return v||t('player')};
+let net=null,joinTimer=0;
+function mockNet(h){ // same-browser transport used by the automated tests (?mock)
+  let bc,me;const post=(to,kind,data)=>bc.postMessage({to,from:me,kind,data});
+  return{
+    host(code){bc=new BroadcastChannel('kol-'+code);me='host';bc.onmessage=e=>{const m=e.data;if(m.to!=='host')return;if(m.kind==='hello')h.onJoin(m.from);else if(m.kind==='bye')h.onLeave(m.from);else h.onMsg(m.from,m.data)};setTimeout(h.onOpen,0)},
+    join(code){bc=new BroadcastChannel('kol-'+code);me=rid();bc.onmessage=e=>{const m=e.data;if(m.from!=='host'||(m.to!==me&&m.to!=='*'))return;if(m.kind==='bye')h.onLeave('host');else h.onMsg('host',m.data)};post('host','hello');setTimeout(h.onOpen,0)},
+    send(to,data){post(to,'msg',data)},broadcast(data){post('*','msg',data)},close(){if(bc){post(me==='host'?'*':'host','bye');bc.close();bc=null}}};
+}
+function peerNet(h){
+  let peer,hc;const conns={};
+  return{
+    host(code){peer=new Peer('kolactive-'+code);peer.on('open',h.onOpen);peer.on('error',e=>h.onError(e.type));
+      peer.on('connection',c=>{conns[c.peer]=c;c.on('open',()=>h.onJoin(c.peer));c.on('data',d=>h.onMsg(c.peer,d));c.on('close',()=>{delete conns[c.peer];h.onLeave(c.peer)})})},
+    join(code){peer=new Peer();peer.on('error',e=>h.onError(e.type));
+      peer.on('open',()=>{hc=peer.connect('kolactive-'+code,{reliable:true});hc.on('open',h.onOpen);hc.on('data',d=>h.onMsg('host',d));hc.on('close',()=>h.onLeave('host'))})},
+    send(to,data){const c=to==='host'?hc:conns[to];if(c&&c.open)c.send(data)},broadcast(data){for(const k in conns)if(conns[k].open)conns[k].send(data)},close(){try{if(peer)peer.destroy()}catch(e){}}};
+}
+function resetRecordings(){S.mine={};S.takes={};S.steps={};S.raw={};S.cur=null;S.sounds=Object.assign({},S.demo)}
+function leaveRoom(why){clearTimeout(joinTimer);if(net){net.close();net=null}if(S.playing)stop();S.room=null;msgKind='';render();$('netMsg').textContent=why||'';$('netMsg').className='msg'+(why?' no':'')}
+function pushState(){const r=S.room,room={code:r.code,phase:r.phase,players:r.players,auto:S.auto};net.broadcast({t:'state',room});applyState(room)}
+function applyState(room){const r=S.room;if(!r)return;const prev=r.phase;r.phase=room.phase;r.players=room.players;if(!r.host)S.auto=room.auto;
+  const me=r.players.find(p=>p.id===r.me);r.inst=me?me.inst:null;if(prev!=='record'&&r.phase==='record')resetRecordings();msgKind='';render()}
+function checkReady(){const r=S.room;if(r.phase==='record'&&r.players.length&&r.players.every(p=>p.done))r.phase='ready'}
+async function applyClips(m){audio();
+  if(m.notes){const tk=[];for(let k=0;k<8;k++)if(m.notes[k]){try{tk[k]=await toSample(m.inst,toAB(m.notes[k]))}catch(e){}}
+    if(tk.some(Boolean)){S.takes[m.inst]=tk;S.sounds[m.inst]={zones:tk.filter(Boolean)};S.mine[m.inst]=true}}
+  else for(const q in m.kit){try{const snd=await toSample(q,toAB(m.kit[q]));if(snd){S.sounds[q]=snd;S.mine[q]=true}}catch(e){}}
+}
+const hostSide={
+  onOpen(){const r=S.room;r.phase='lobby';r.players=[{id:'host',name:myName(),inst:null,done:false}];$('netMsg').textContent='';pushState();drawQR()},
+  onJoin(){},
+  onMsg(from,m){const r=S.room;if(!r||!m)return;
+    if(m.t==='hello'){if(r.phase!=='lobby'||r.players.length>=6){net.send(from,{t:'closed'});return}
+      if(!r.players.find(p=>p.id===from))r.players.push({id:from,name:String(m.name||t('player')).slice(0,14),inst:null,done:false});net.send(from,{t:'welcome',you:from});pushState()}
+    else if(m.t==='clips'){const p=r.players.find(p=>p.id===from);if(!p)return;m.by=from;m.inst=p.inst;applyClips(m);net.broadcast(m);p.done=true;checkReady();pushState()}},
+  onLeave(id){const r=S.room;if(!r)return;r.players=r.players.filter(p=>p.id!==id);checkReady();pushState()},
+  onError(type){if(type==='unavailable-id'){net.close();S.room.code=newCode();net=peerNet(hostSide);net.host(S.room.code)}else if(!S.room.phase)leaveRoom(t('netErr'))}};
+const guestSide={
+  onOpen(){net.send('host',{t:'hello',name:myName()})},
+  onMsg(from,m){const r=S.room;if(!r||!m)return;
+    if(m.t==='welcome'){r.me=m.you;clearTimeout(joinTimer)}else if(m.t==='closed')leaveRoom(t('roomClosed'));else if(m.t==='state'){if(r.me)applyState(m.room)}
+    else if(m.t==='clips'){if(m.by!==r.me)applyClips(m)}else if(m.t==='play'){S.song=m.song;play(m.song)}else if(m.t==='stop')stop()},
+  onLeave(){leaveRoom(t('hostLeft'))},
+  onError(type){leaveRoom(t(type==='peer-unavailable'?'noRoom':'netErr'))}};
+async function openRoom(asHost,code){
+  audio();S.room={code,host:asHost,me:asHost?'host':null,phase:null,players:[],inst:null,sent:false};$('netMsg').textContent=t('connecting');$('netMsg').className='msg';
+  try{if(!MOCK&&!window.Peer)await loadScript(PEER_SRC)}catch(e){leaveRoom(t('netErr'));return}
+  net=(MOCK?mockNet:peerNet)(asHost?hostSide:guestSide);
+  if(asHost)net.host(code);else{net.join(code);joinTimer=setTimeout(()=>{if(S.room&&!S.room.me)leaveRoom(t('noRoom'))},MOCK?2500:12000)}
+}
+const roomLink=()=>location.origin+location.pathname+'?room='+S.room.code;
+function drawQR(){const cv=$('qr');cv.hidden=true;(window.qrcode?Promise.resolve():loadScript(QR_SRC)).then(()=>{if(!S.room)return;const q=qrcode(0,'M');q.addData(roomLink());q.make();const n=q.getModuleCount();cv.width=cv.height=n;const c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,n,n);c.fillStyle='#160f2b';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))c.fillRect(x,y,1,1);cv.hidden=S.room.phase!=='lobby'}).catch(()=>{})}
+function renderLobby(){
+  const r=S.room,ph=r.phase,me=r.players.find(p=>p.id===r.me)||{},sent=me.done||r.sent;
+  $('lobbyTitle').textContent=ph==='lobby'?t('room'):ph==='record'?t('yourInst')+' '+t(r.inst||'player'):t('bandReady');
+  $('roomCode').textContent=r.code;$('roomCode').hidden=$('linkRow').hidden=ph!=='lobby';if(ph!=='lobby')$('qr').hidden=true;else if($('qr').width>1)$('qr').hidden=false;
+  $('shareBtn').hidden=!navigator.share;
+  const ul=$('plist');ul.textContent='';
+  for(const p of r.players){const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=p.name+(p.id===r.me?' ★':'');
+    if(ph==='lobby')b.textContent=p.id==='host'?t('hostTag'):'';else if(ph==='record'){b.textContent=t(p.done?'doneTag':'recTag');if(p.done)b.className='ok'}else b.textContent=p.inst?t(p.inst):'';
+    li.append(a,b);ul.append(li)}
+  $('lobbyHint').textContent=ph==='lobby'?(r.host?t(r.players.length<2?'needTwo':'readyToStart'):t('waitHost')):ph==='record'?t(sent?'waitOthers':'recHint'):t(r.host?'hostPick':'hostPicks');
+  $('startBtn').hidden=!(ph==='lobby'&&r.host);$('startBtn').disabled=r.players.length<2;$('doneBtn').hidden=!(ph==='record'&&!sent);
+}
+$('hostBtn').addEventListener('click',()=>openRoom(true,newCode()));
+$('joinBtn').addEventListener('click',()=>{const c=$('codeIn').value.trim().toUpperCase();if(c.length!==4){$('netMsg').textContent=t('noRoom');$('netMsg').className='msg no';return}openRoom(false,c)});
+$('leaveBtn').addEventListener('click',()=>leaveRoom(''));
+$('startBtn').addEventListener('click',()=>{const r=S.room,ins=PRIO.slice(0,r.players.length);for(let i=ins.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ins[i],ins[j]]=[ins[j],ins[i]]}
+  r.players.forEach((p,i)=>{p.inst=ins[i];p.done=false});r.phase='record';pushState()});
+$('doneBtn').addEventListener('click',()=>{const r=S.room,inst=r.inst,m={t:'clips',inst,by:r.me};
+  if(PITCHED[inst]){m.notes=Array.from({length:8},(_,k)=>(S.raw[inst]||[])[k]||null);if(!m.notes.some(Boolean)){say(t('recordFirst'),'no');$('lobbyHint').textContent=t('recordFirst');return}}
+  else{m.kit={};for(const q of KIT3)if(S.raw[q])m.kit[q]=S.raw[q];if(!Object.keys(m.kit).length){$('lobbyHint').textContent=t('recordFirst');return}}
+  if(r.host){net.broadcast(m);r.players.find(p=>p.id==='host').done=true;checkReady();pushState()}else{net.send('host',m);r.sent=true;render()}});
+$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(roomLink());$('lobbyHint').textContent=t('copied')}catch(e){$('lobbyHint').textContent=roomLink()}});
+$('shareBtn').addEventListener('click',()=>{try{navigator.share({title:'KolActive',url:roomLink()}).catch(()=>{})}catch(e){}});
+$('myName').value=S.myName;
+if(QS.get('room')){S.mode='online';$('codeIn').value=QS.get('room').slice(0,4).toUpperCase()}
+window.addEventListener('pagehide',()=>{if(net)net.close()});
 window.claude?.hot?.snapshot?.(()=>({lang:S.lang,mode:S.mode,song:S.song}));
-window.__kol={S};
+window.__kol={S,get net(){return net}};
 render();
 })();
 </script>
