@@ -299,20 +299,21 @@ if(typeof module!=='undefined'&&typeof document==='undefined')module.exports={SO
 const PAL={k:'#17112b',w:'#f6efe2',r:'#ff5d73',y:'#ffc94d',g:'#9aa0b5',b:'#4fa3ff',o:'#e8a15a',d:'#8a5a3c',s:'#d9deea',p:'#b07cff'};
 const T={he:{tagline:'מקליטים צליל בפה לכל כלי, והלהקה מנגנת שיר בקולות שלכם.',solo:'לבד',party:'חבורה',soloHint:'אתם מקליטים את כל הכלים בעצמכם.',partyHint:'כלי אחד לכל אחד: כותבים שם, מקליטים ומעבירים את הטלפון.',
  micBlocked:'המיקרופון חסום בתצוגה הזו. אפשר להעלות קובץ קול בכפתור ⤒, או לפתוח את המשחק באתר משלכם כדי להקליט ישירות.',
- mel:'שירה',melRole:'המנגינה הראשית, בקול שלכם',trp:'חצוצרה',trpRole:'קול שני שמלווה את המנגינה',gtr:'גיטרה',gtrRole:'פריטה על האקורדים',keys:'קלידים',keysRole:'אקורדים ארוכים ברקע',bass:'בס',bassRole:'הצלילים הנמוכים',drums:'תופים',drumsRole:'שישה צלילים שונים לקצב',crash:'קראש',ride:'רייד',hcrash:'ארוך ורועש: "פשששש"',hride:'מתכתי: "טינג"',howMany:'כמה אתם?',noPlayer:'בלי נגן:',autoOn:'ליווי אוטומטי: פועל',autoOff:'ליווי אוטומטי: כבוי',
+ mel:'שירה',melRole:'המנגינה הראשית, בקול שלכם',trp:'חצוצרה',trpRole:'קול שני שמלווה את המנגינה',gtr:'גיטרה',gtrRole:'פריטה על האקורדים',keys:'קלידים',keysRole:'אקורדים ארוכים ברקע',bass:'בס',bassRole:'הצלילים הנמוכים',drums:'תופים',drumsRole:'שישה צלילים שונים לקצב',drums3Role:'שלושה צלילים לקצב',crash:'קראש',ride:'רייד',hcrash:'ארוך ורועש: "פשששש"',hride:'מתכתי: "טינג"',howMany:'כמה אתם?',noPlayer:'בלי נגן:',autoOn:'ליווי אוטומטי: פועל',autoOff:'ליווי אוטומטי: כבוי',
  kick:'בס דראם',snare:'סנר',hat:'היי-האט',tom:'טם',hPitch:'צליל ארוך, למשל "אאאה"',hkick:'נמוך וקצר: "בום"',hsnare:'חד: "קה" או "פּשׁ"',hhat:'קצרצר: "טס"',htom:'עגול: "דוּם"',
  demo:'שמעו דוגמה',mine:'הוקלט',nopitch:'בלי תו ברור',who:'מי מנגן?',recA:'הקלט',playA:'השמע',upA:'העלה קובץ',
  pick:'בחרו שיר ולחצו נגן.',playBtn:'נגן',stop:'עצור',guess:'נחשו שיר',guessing:'איזה שיר זה? לחצו על השם שלו.',right:'נכון! זה היה',wrong:'לא, נסו שוב.',
  recording:'מקליט…',silent:'לא שמענו כלום. נסו שוב, קרוב יותר למיקרופון.',badfile:'לא הצלחנו לקרוא את הקובץ הזה.',saved:'נשמר.'},
 en:{tagline:'Record a mouth sound for each instrument, and the band plays a song in your voices.',solo:'Solo',party:'Group',soloHint:'You record every instrument yourself.',partyHint:'One instrument each: type a name, record, pass the phone.',
  micBlocked:'The microphone is blocked in this view. Upload a sound file with the ⤒ button, or open the game on your own site to record directly.',
- mel:'Vocals',melRole:'The main melody, in your voice',trp:'Trumpet',trpRole:'A second voice under the melody',gtr:'Guitar',gtrRole:'Picks through the chords',keys:'Keys',keysRole:'Long chords in the background',bass:'Bass',bassRole:'The low notes',drums:'Drums',drumsRole:'Six different sounds for the beat',crash:'Crash',ride:'Ride',hcrash:'Long and noisy: "pshhhh"',hride:'Metallic: "ting"',howMany:'How many players?',noPlayer:'No player:',autoOn:'Auto backing: on',autoOff:'Auto backing: off',
+ mel:'Vocals',melRole:'The main melody, in your voice',trp:'Trumpet',trpRole:'A second voice under the melody',gtr:'Guitar',gtrRole:'Picks through the chords',keys:'Keys',keysRole:'Long chords in the background',bass:'Bass',bassRole:'The low notes',drums:'Drums',drumsRole:'Six different sounds for the beat',drums3Role:'Three sounds for the beat',crash:'Crash',ride:'Ride',hcrash:'Long and noisy: "pshhhh"',hride:'Metallic: "ting"',howMany:'How many players?',noPlayer:'No player:',autoOn:'Auto backing: on',autoOff:'Auto backing: off',
  kick:'Kick',snare:'Snare',hat:'Hi-hat',tom:'Tom',hPitch:'A long sound, like "aaah"',hkick:'Low and short: "boom"',hsnare:'Sharp: "kah" or "psh"',hhat:'Tiny: "tss"',htom:'Round: "doom"',
  demo:'Hear an example',mine:'Recorded',nopitch:'no clear note',who:'Who plays?',recA:'Record',playA:'Listen',upA:'Upload file',
  pick:'Pick a song and press Play.',playBtn:'Play',stop:'Stop',guess:'Guess',guessing:'Which song is this? Tap its name.',right:'Correct! It was',wrong:'No, try again.',
  recording:'Recording…',silent:'We heard nothing. Try again, closer to the microphone.',badfile:'We could not read that file.',saved:'Saved.'}};
 const INSTR=[{id:'mel',sounds:['mel']},{id:'trp',sounds:['trp']},{id:'gtr',sounds:['gtr']},{id:'keys',sounds:['keys']},{id:'bass',sounds:['bass']},{id:'drums',sounds:['kick','snare','hat','tom','crash','ride']}];
 const PRIO=['mel','drums','bass','gtr','trp','keys'],PARTS=['mel','trp','gtr','keys','bass'],MAXSEC={crash:1.2,ride:.9};
+const KIT3=['kick','snare','hat'],soundsOf=i=>S.mode==='party'&&i.id==='drums'?KIT3:i.sounds;
 const shown=()=>S.mode==='party'?INSTR.filter(i=>PRIO.indexOf(i.id)<S.n):INSTR;
 const PITCHED={mel:1,trp:1,gtr:1,keys:1,bass:1},SPR={mel:'mic',trp:'trumpet',gtr:'guitar',keys:'keys',bass:'bass',kick:'kick',snare:'snare',hat:'hat',tom:'tom',crash:'crash',ride:'ride'};
 const VOL={mel:.9,trp:.45,gtr:.38,keys:.26,bass:.7,kick:.95,snare:.7,hat:.3,tom:.75,crash:.45,ride:.32},TARGET={mel:1,trp:1.4,gtr:1,keys:1,bass:.5};
@@ -336,17 +337,17 @@ function render(){
   $('modeHint').textContent=t(S.mode==='solo'?'soloHint':'partyHint');
   $('playBtn').textContent=t(S.playing?'stop':'playBtn');
   const party=S.mode==='party',act=shown(),rest=INSTR.filter(i=>!act.includes(i));
-  $('grp').hidden=!party;$('nVal').textContent=S.n;$('noPlayer').hidden=$('autoBtn').hidden=!party||!rest.length;
-  $('noPlayer').textContent=t('noPlayer')+' '+rest.map(i=>t(i.id)).join(', ');$('autoBtn').textContent=t(S.auto?'autoOn':'autoOff');$('autoBtn').setAttribute('aria-pressed',S.auto);
+  $('grp').hidden=!party;$('nVal').textContent=S.n;$('noPlayer').hidden=$('autoBtn').hidden=!party;
+  $('noPlayer').textContent=t('noPlayer')+' '+rest.map(i=>t(i.id)).concat(['tom','crash','ride'].map(t)).join(', ');$('autoBtn').textContent=t(S.auto?'autoOn':'autoOff');$('autoBtn').setAttribute('aria-pressed',S.auto);
   const band=$('band');band.textContent='';
   for(const ins of act){
     const card=document.createElement('article');card.className='card';
     const head=document.createElement('div');head.className='chead';
-    const tt=document.createElement('div');tt.innerHTML='<h2></h2><p class="role"></p>';tt.firstChild.textContent=t(ins.id);tt.lastChild.textContent=t(ins.id+'Role');
+    const tt=document.createElement('div');tt.innerHTML='<h2></h2><p class="role"></p>';tt.firstChild.textContent=t(ins.id);tt.lastChild.textContent=t(party&&ins.id==='drums'?'drums3Role':ins.id+'Role');
     const who=document.createElement('input');who.className='who';who.id='who-'+ins.id;who.placeholder=t('who');who.setAttribute('aria-label',t('who'));who.maxLength=14;who.value=S.names[ins.id]||'';who.hidden=S.mode!=='party';
     who.addEventListener('input',()=>{S.names[ins.id]=who.value;save()});
     head.append(tt,who);card.append(head);
-    for(const id of ins.sounds){
+    for(const id of soundsOf(ins)){
       const row=document.createElement('div');row.className='row';row.id='row-'+id;
       const cv=document.createElement('canvas');cv.className='spr px';cv.id='spr-'+id;drawSprite(cv,SPR[id]);
       const mid=document.createElement('div'),st=statusOf(id);
@@ -413,7 +414,7 @@ $('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target
 let timeline=[],tIdx=0,tStart=0,tEnd=0;
 function play(songId){
   audio();stop();const song=SONGS.find(s=>s.id===songId),arr=buildSong(song),spb=60/song.tempo,t0=ctx.currentTime+.15;timeline=[];
-  const on={};for(const i of (S.mode==='party'&&!S.auto&&!S.guess?shown():INSTR))for(const q of i.sounds)on[q]=1;
+  const on={},lim=S.mode==='party'&&!S.auto&&!S.guess;for(const i of (lim?shown():INSTR))for(const q of (lim?soundsOf(i):i.sounds))on[q]=1;
   for(const part of PARTS){
     const ev=arr.ev.filter(e=>e.s===part);if(!ev.length||!on[part])continue;const s=S.sounds[part],base=s.midi!=null?s.midi:60,sh=partShift(ev.map(e=>e.m),base,TARGET[part]);
     for(const e of ev){const rate=Math.min(2.6,Math.max(.38,Math.pow(2,(e.m+sh-base)/12)));hit(part,t0+e.t*spb,e.d*spb*.92,rate,VOL[part]);timeline.push([t0+e.t*spb,part])}
