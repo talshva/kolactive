@@ -35,13 +35,14 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1;let
 .mark b{color:var(--gold)}
 .sub{position:absolute;inset-inline:0;top:calc(9% + clamp(46px,15vw,76px));margin:0;text-align:center;font-family:var(--display);font-size:20px;letter-spacing:.3em;color:var(--mint)}
 .lang{position:absolute;bottom:6px;inset-inline-end:12px;background:var(--panel);border:0;padding:4px 10px;font-family:var(--display);font-size:20px;box-shadow:0 0 0 2px var(--line)}
+[dir=ltr] .sub{letter-spacing:.1em}
 .tag{margin:0;color:var(--muted);text-align:center}
 </style>
 <header>
   <div class="hero">
     <canvas class="px" id="scene" width="144" height="72" aria-hidden="true"></canvas>
     <h1 class="mark" id="mark"><b>קול</b>אקטיב</h1>
-    <p class="sub" data-i="sub">להקה מהפה</p>
+    <p class="sub" data-i="sub">כל קול הוא כלי</p>
     <button class="lang" id="langBtn" type="button" aria-label="Switch language">EN</button>
   </div>
 </header>
@@ -102,17 +103,21 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1;let
 .ib.rec{border-color:var(--hot);color:var(--hot)}
 .row.recording .ib.rec{background:var(--hot);color:var(--shadow)}
 .steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,1fr);gap:4px;direction:ltr}
-.steps i{font-style:normal;font-family:var(--display);font-size:17px;text-align:center;padding:3px 0;border:2px solid var(--line);color:var(--muted)}
-.steps i.cur{border-color:var(--gold);color:var(--shadow);background:var(--gold)}
-.steps i.ok{border-color:var(--mint);color:var(--mint)}
-.steps i.bad{border-color:var(--hot);color:var(--hot)}
+.steps button{background:none;font-family:var(--display);font-size:17px;text-align:center;padding:7px 0;border:2px solid var(--line);color:var(--muted)}
+.steps button.cur{border-color:var(--gold);color:var(--shadow);background:var(--gold)}
+.steps button.ok{border-color:var(--mint);color:var(--mint)}
+.steps button.bad{border-color:var(--hot);color:var(--hot)}
+.nav{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.nav[hidden]{display:none}
+.nav button{background:var(--stage);border:2px solid var(--line);padding:9px;font-family:var(--display);font-size:22px;letter-spacing:.08em}
+.nav button.go{border-color:var(--gold);color:var(--gold)}
 .meter{position:absolute;inset-inline:0;bottom:-7px;height:4px;background:var(--hot);transform:scaleX(0)}
 [dir=rtl] .meter{transform-origin:right}
 [dir=ltr] .meter{transform-origin:left}
 .row.recording .meter{animation:fill var(--recms,1.5s) linear forwards}
 @keyframes fill{to{transform:scaleX(1)}}
 </style>
-<p class="how" data-i="how">בכלים עם סולם: שומעים צליל, ואז שרים אותו בחזרה. שמונה צלילים, מדוֹ עד דוֹ.</p>
+<p class="how" data-i="how">בכלים עם סולם: לוחצים על צליל, שומעים אותו ושרים אותו בחזרה. ממשיכים לצליל הבא רק כשאתם מוכנים.</p>
 <section class="band" id="band" aria-label="Band"></section>
 <input type="file" id="file" accept="audio/*" hidden>
 
@@ -310,9 +315,9 @@ if(typeof module!=='undefined'&&typeof document==='undefined')module.exports={SO
 (function(){
 const PAL={k:'#17112b',w:'#f6efe2',r:'#ff5d73',y:'#ffc94d',g:'#9aa0b5',b:'#4fa3ff',o:'#e8a15a',d:'#8a5a3c',s:'#d9deea',p:'#b07cff'};
 const SOLF={he:['דו','רה','מי','פה','סול','לה','סי','דו'],en:['Do','Re','Mi','Fa','Sol','La','Ti','Do']},SCALE=[0,2,4,5,7,9,11,12];
-const T={he:{sub:'להקה מהפה',tagline:'כל אחד שר סולם קצר לכלי שלו, והלהקה מנגנת שיר בקולות שלכם.',solo:'לבד',party:'חבורה',soloHint:'אתם מקליטים את כל הכלים בעצמכם.',partyHint:'כלי אחד לכל אחד: כותבים שם, מקליטים ומעבירים את הטלפון.',
+const T={he:{sub:'כל קול הוא כלי',tagline:'כל אחד שר סולם קצר לכלי שלו, והלהקה מנגנת שיר בקולות שלכם.',solo:'לבד',party:'חבורה',soloHint:'אתם מקליטים את כל הכלים בעצמכם.',partyHint:'כלי אחד לכל אחד: כותבים שם, מקליטים ומעבירים את הטלפון.',
  micBlocked:'המיקרופון חסום בתצוגה הזו. אפשר להעלות קובץ קול בכפתור ⤒, או לפתוח את המשחק באתר משלכם כדי להקליט ישירות.',
- how:'בכלים עם סולם: שומעים צליל, ואז שרים אותו בחזרה. שמונה צלילים, מדוֹ עד דוֹ.',
+ how:'בכלים עם סולם: לוחצים על צליל, שומעים אותו ושרים אותו בחזרה. ממשיכים לצליל הבא רק כשאתם מוכנים.',again:'שוב',next:'הבא',finish:'סיום',gotIt:'הוקלט:',nextOrRedo:'הבא, או שוב?',scaleDone:'הסולם מוכן.',
  mel:'שירה',melRole:'המנגינה הראשית, בקול שלכם',trp:'חצוצרה',trpRole:'קול שני שמלווה את המנגינה',gtr:'גיטרה',gtrRole:'פריטה על האקורדים',keys:'קלידים',keysRole:'אקורדים ארוכים ברקע',bass:'בס',bassRole:'הצלילים הנמוכים',drums:'תופים',drumsRole:'שישה צלילים שונים לקצב',drums3Role:'שלושה צלילים לקצב',
  kick:'בס דראם',snare:'סנר',hat:'היי-האט',tom:'טם',crash:'קראש',ride:'רייד',
  hmel:'שרים כל צליל: "אה"',htrp:'כל צליל חד: "פָּה"',hgtr:'כל צליל קצר: "דינג"',hkeys:'כל צליל רך: "לה"',hbass:'כל צליל נמוך: "בום"',
@@ -321,9 +326,9 @@ const T={he:{sub:'להקה מהפה',tagline:'כל אחד שר סולם קצר �
  demo:'שמעו דוגמה',mine:'הוקלט',nopitch:'בלי תו ברור',notes:'צלילים',who:'מי מנגן?',recA:'הקלט',playA:'השמע',upA:'העלה קובץ',
  pick:'בחרו שיר ולחצו נגן.',playBtn:'נגן',stop:'עצור',guess:'נחשו שיר',guessing:'איזה שיר זה? לחצו על השם שלו.',right:'נכון! זה היה',wrong:'לא, נסו שוב.',
  listen:'הקשיבו:',yourTurn:'עכשיו אתם:',recording:'מקליט…',silent:'לא שמענו כלום. נסו שוב, קרוב יותר למיקרופון.',badfile:'לא הצלחנו לקרוא את הקובץ הזה.',saved:'נשמר.'},
-en:{sub:'A BAND FROM YOUR MOUTH',tagline:'Everyone sings a short scale for their instrument, and the band plays a song in your voices.',solo:'Solo',party:'Group',soloHint:'You record every instrument yourself.',partyHint:'One instrument each: type a name, record, pass the phone.',
+en:{sub:'EVERY VOICE IS AN INSTRUMENT',tagline:'Everyone sings a short scale for their instrument, and the band plays a song in your voices.',solo:'Solo',party:'Group',soloHint:'You record every instrument yourself.',partyHint:'One instrument each: type a name, record, pass the phone.',
  micBlocked:'The microphone is blocked in this view. Upload a sound file with the ⤒ button, or open the game on your own site to record directly.',
- how:'For instruments with a scale: you hear a note, then sing it back. Eight notes, from Do up to Do.',
+ how:'For instruments with a scale: tap a note, hear it, then sing it back. Move to the next note only when you are ready.',again:'Again',next:'Next',finish:'Done',gotIt:'Recorded:',nextOrRedo:'Next, or again?',scaleDone:'The scale is ready.',
  mel:'Vocals',melRole:'The main melody, in your voice',trp:'Trumpet',trpRole:'A second voice under the melody',gtr:'Guitar',gtrRole:'Picks through the chords',keys:'Keys',keysRole:'Long chords in the background',bass:'Bass',bassRole:'The low notes',drums:'Drums',drumsRole:'Six different sounds for the beat',drums3Role:'Three sounds for the beat',
  kick:'Kick',snare:'Snare',hat:'Hi-hat',tom:'Tom',crash:'Crash',ride:'Ride',
  hmel:'Sing each note: "ah"',htrp:'Each note sharp: "pah"',hgtr:'Each note short: "ding"',hkeys:'Each note soft: "la"',hbass:'Each note low: "boom"',
@@ -340,7 +345,7 @@ const PITCHED={mel:1,trp:1,gtr:1,keys:1,bass:1},SPR={mel:'mic',trp:'trumpet',gtr
 const VOL={mel:.9,trp:.45,gtr:.38,keys:.26,bass:.7,kick:.95,snare:.7,hat:.3,tom:.75,crash:.45,ride:.32},TARGET={mel:1,trp:1.4,gtr:1,keys:1,bass:.5};
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // S.sounds[id] is {zones:[sample,...]} for scale instruments and a single sample for drums.
-const S={lang:'he',mode:'solo',song:'twinkle',sounds:{},demo:{},mine:{},steps:{},names:{},playing:false,guess:null,n:4,auto:true};
+const S={lang:'he',mode:'solo',song:'twinkle',sounds:{},demo:{},mine:{},steps:{},takes:{},cur:null,names:{},playing:false,guess:null,n:4,auto:true};
 try{const p=JSON.parse(localStorage.getItem('kolactive')||'{}');if(T[p.lang])S.lang=p.lang;if(p.mode)S.mode=p.mode;if(p.names)S.names=p.names;if(p.n>=2&&p.n<=6)S.n=p.n;if(p.auto===false)S.auto=false}catch(e){}
 const save=()=>{try{localStorage.setItem('kolactive',JSON.stringify({lang:S.lang,mode:S.mode,names:S.names,n:S.n,auto:S.auto}))}catch(e){}};
 const t=k=>T[S.lang][k]||k;
@@ -363,7 +368,7 @@ function drawScene(){
   INSTR.forEach((ins,i)=>{const x=12+i*20+2,up=jump[ins.id]>now?3:0;c.globalAlpha=act.includes(ins)?1:.3;c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x+2,57,12,1);blit(c,SPR[ins.id],x,42-up)});c.globalAlpha=1;
 }
 function statusOf(id){if(!S.mine[id])return{txt:'',mine:false};const s=S.sounds[id];let x=t('mine');
-  if(PITCHED[id]){const z=s.zones;x+=' · '+(z.length>1?z.length+'/8 '+t('notes'):(z[0].f0?midiName(z[0].midi):t('nopitch')))}return{txt:x,mine:true}}
+  if(PITCHED[id]){const z=s.zones;x+=' · '+(zonesOf(id).length?z.length+'/8 '+t('notes'):(z[0].f0?midiName(z[0].midi):t('nopitch')))}return{txt:x,mine:true}}
 function paintSteps(id){const box=$('steps-'+id);if(!box)return;const st=S.steps[id]||[];[...box.children].forEach((e,k)=>{e.className=st[k]||''})}
 
 function render(){
@@ -396,9 +401,10 @@ function render(){
       const chips=document.createElement('div');chips.className='chips';chips.append(ex,chip);mid.append(hp,chips);
       const acts=document.createElement('div');acts.className='acts';
       const mk=(cls,label,sym,fn)=>{const b=document.createElement('button');b.type='button';b.className='ib '+cls;b.setAttribute('aria-label',label+' · '+t(id));b.textContent=sym;b.addEventListener('click',fn);return b};
-      acts.append(mk('rec',t('recA'),'●',()=>PITCHED[id]?recordScale(id):record(id)),mk('',t('playA'),'▶',()=>preview(id)),mk('',t('upA'),'⤒',()=>{upTarget=id;$('file').click()}));
+      acts.append(mk('rec',t('recA'),'●',()=>PITCHED[id]?recNote(id,firstEmpty(id)):record(id)),mk('',t('playA'),'▶',()=>preview(id)),mk('',t('upA'),'⤒',()=>{upTarget=id;$('file').click()}));
       row.append(cv,mid,acts);
-      if(PITCHED[id]){const sb=document.createElement('div');sb.className='steps';sb.id='steps-'+id;for(const n of SOLF[S.lang]){const e=document.createElement('i');e.textContent=n;sb.append(e)}row.append(sb)}
+      if(PITCHED[id]){const sb=document.createElement('div');sb.className='steps';sb.id='steps-'+id;SOLF[S.lang].forEach((n,k)=>{const e=document.createElement('button');e.type='button';e.textContent=n;e.setAttribute('aria-label',t('recA')+' '+n+' · '+t(id));e.addEventListener('click',()=>recNote(id,k));sb.append(e)});
+        const nav=document.createElement('div');nav.className='nav';nav.id='nav-'+id;nav.hidden=true;row.append(sb,nav)}
       const meter=document.createElement('i');meter.className='meter';row.append(meter);card.append(row);
       if(PITCHED[id])paintSteps(id);
     }
@@ -407,7 +413,7 @@ function render(){
   const sg=$('songs');sg.textContent='';
   for(const s of SONGS){const b=document.createElement('button');b.type='button';b.textContent=s[S.lang];b.setAttribute('aria-pressed',!S.guess&&S.song===s.id);b.addEventListener('click',()=>pickSong(s.id));sg.append(b)}
   if(!msgKind)say(t(S.guess?'guessing':'pick'));
-  drawScene();
+  showNav();drawScene();
 }
 
 // ---------- audio ----------
@@ -456,23 +462,35 @@ async function record(id){
   let snd=null;try{snd=await toSample(id,ab)}catch(e){}
   if(!snd){say(t('silent'),'no');return}setMine(id,snd);
 }
-// Call and response: play each scale note, then record the player singing it back.
-async function recordScale(id){
-  if(busy)return;audio();if(S.playing)stop();const stream=await getMic();if(!stream)return;busy=true;
-  const row=$('row-'+id),ref=S.demo[id],base=voiceBase(ref),zones=[],st=S.steps[id]=Array(8).fill('');
-  for(let k=0;k<8;k++){
-    st[k]='cur';paintSteps(id);say(t('listen')+' '+SOLF[S.lang][k]);
-    playNote(ref,ctx.currentTime+.03,.42,base+SCALE[k],.75);bump(id);await sleep(600);
-    say(t('yourTurn')+' '+SOLF[S.lang][k],'no');
-    const ab=await capture(stream,1100,row);let snd=null;try{snd=await toSample(id,ab)}catch(e){}
-    if(snd){zones.push(snd);st[k]='ok'}else st[k]='bad';paintSteps(id);
+// Scale instruments are recorded one note at a time, at the player's pace: hear the note, sing it back, then choose Next or Again.
+const zonesOf=id=>(S.takes[id]||[]).filter(Boolean);
+function firstEmpty(id){const tk=S.takes[id]||[];for(let k=0;k<8;k++)if(!tk[k])return k;return 0}
+function showNav(){
+  for(const id in PITCHED){const nav=$('nav-'+id);if(!nav)continue;const on=S.cur&&S.cur.id===id&&!busy;nav.hidden=!on;nav.textContent='';if(!on)continue;const k=S.cur.k;
+    const mk=(txt,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=txt;b.addEventListener('click',fn);nav.append(b)};
+    mk(t('again')+' · '+SOLF[S.lang][k],'',()=>recNote(id,k));
+    if(k<7)mk(t('next')+' · '+SOLF[S.lang][k+1],'go',()=>recNote(id,k+1));else mk(t('finish'),'go',()=>{S.cur=null;showNav();if(S.mine[id]){say(t('scaleDone'),'ok');preview(id)}});
   }
-  stream.getTracks().forEach(tr=>tr.stop());busy=false;
-  if(!zones.length){say(t('silent'),'no');return}setMine(id,{zones});
+}
+async function recNote(id,k){
+  if(busy)return;audio();if(S.playing)stop();busy=true;
+  const ref=S.demo[id],st=S.steps[id]=S.steps[id]||[],tk=S.takes[id]=S.takes[id]||[],name=SOLF[S.lang][k];
+  S.cur={id,k};st[k]='cur';paintSteps(id);showNav();say(t('listen')+' '+name);
+  playNote(ref,ctx.currentTime+.03,.5,voiceBase(ref)+SCALE[k],.8);bump(id);await sleep(650);
+  const stream=await getMic();
+  if(!stream){st[k]=tk[k]?'ok':'';busy=false;paintSteps(id);showNav();return}
+  say(t('yourTurn')+' '+name,'no');
+  const ab=await capture(stream,1200,$('row-'+id));stream.getTracks().forEach(tr=>tr.stop());
+  let snd=null;try{snd=await toSample(id,ab)}catch(e){}
+  busy=false;
+  if(snd){tk[k]=snd;st[k]='ok';S.sounds[id]={zones:zonesOf(id)};S.mine[id]=true;const c=$('st-'+id),so=statusOf(id);if(c){c.textContent=so.txt;c.hidden=false}
+    hit(snd,ctx.currentTime+.05,null,1,.8);say(t('gotIt')+' '+name+'. '+(k<7?t('nextOrRedo'):t('scaleDone')),'ok')}
+  else{st[k]=tk[k]?'ok':'bad';say(t('silent'),'no')}
+  paintSteps(id);showNav();
 }
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!upTarget)return;audio();const id=upTarget;
   let snd=null;try{snd=await toSample(id,await f.arrayBuffer())}catch(err){say(t('badfile'),'no');return}
-  if(!snd){say(t('silent'),'no');return}S.steps[id]=[];paintSteps(id);setMine(id,PITCHED[id]?{zones:[snd]}:snd)});
+  if(!snd){say(t('silent'),'no');return}S.steps[id]=[];S.takes[id]=[];if(S.cur&&S.cur.id===id)S.cur=null;paintSteps(id);showNav();setMine(id,PITCHED[id]?{zones:[snd]}:snd)});
 
 // ---------- playing a song ----------
 let timeline=[],tIdx=0,tStart=0,tEnd=0;
