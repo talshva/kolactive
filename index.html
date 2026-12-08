@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KolActive קולאקטיב</title>
+<meta name="claude:search" content="KolActive is a voice band party game. You record short sounds with your voice for a trumpet, keyboard, bass and a four-piece drum kit, then hear well-known public-domain tunes played back using those recordings. It has a solo mode, a pass-the-phone group mode and a guess-the-song round, drawn in a dark pixel-art stage style with Hebrew and English text. Also known as a voice sampler game or mouth orchestra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Handjet:wght@500;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one phone-width column, a night stage. Band cards stack, the player bar sticks to the bottom. */
+:root{--stage:#221a3a;--panel:#2e2450;--line:#4a3d78;--ink:#f6efe2;--muted:#b9aed6;--hot:#ff5d73;--gold:#ffc94d;--mint:#5fe0b7;--shadow:#120c24;
+--display:"Handjet","Rubik",system-ui,sans-serif;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--stage)}
+body{margin:0;background:var(--stage);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding:16px 16px 250px;display:flex;flex-direction:column;gap:18px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1}
+.px{image-rendering:pixelated;image-rendering:crisp-edges}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.mark{font-size:56px;font-weight:800;letter-spacing:.5px}
+.mark b{color:var(--gold)}
+.mark i{font-style:normal;color:var(--hot)}
+.tag{margin:6px 0 0;color:var(--muted);max-width:34ch}
+.lang{background:none;border:2px solid var(--line);padding:6px 10px;font-family:var(--display);font-size:20px;min-width:48px}
+</style>
+<header>
+  <div class="top">
+    <h1 class="mark" id="mark"><b>קול</b>אקטיב<i>.</i></h1>
+    <button class="lang" id="langBtn" type="button" aria-label="Switch language">EN</button>
+  </div>
+  <p class="tag" data-i="tagline">מקליטים צליל בפה לכל כלי, והלהקה מנגנת שיר בקולות שלכם.</p>
+</header>
+
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--line)}
+.seg button{background:none;border:0;padding:10px 8px;font-family:var(--display);font-size:24px;font-weight:800;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--shadow)}
+.modehint{margin:8px 0 0;color:var(--muted);font-size:14px}
+.notice{border:2px solid var(--hot);padding:10px 12px;font-size:14px;background:#3a1f3f}
+.notice[hidden]{display:none}
+.grp{display:flex;align-items:center;gap:10px;margin-top:12px}
+.grp[hidden],.auto[hidden]{display:none}
+.grp span{flex:1}
+.grp b{font-family:var(--display);font-size:30px;min-width:1.2em;text-align:center}
+.auto{margin-top:8px;background:none;border:2px solid var(--line);padding:7px 10px;font-size:14px}
+.auto[aria-pressed="true"]{border-color:var(--mint);color:var(--mint)}
+</style>
+<section aria-label="Mode">
+  <div class="seg">
+    <button type="button" id="modeSolo" aria-pressed="true" data-i="solo">לבד</button>
+    <button type="button" id="modeParty" aria-pressed="false" data-i="party">חבורה</button>
+  </div>
+  <p class="modehint" id="modeHint" data-i="soloHint">אתם מקליטים את כל הכלים בעצמכם.</p>
+  <div class="grp" id="grp" hidden>
+    <span data-i="howMany">כמה אתם?</span>
+    <button type="button" class="ib" id="nMinus" aria-label="−">−</button><b id="nVal">4</b><button type="button" class="ib" id="nPlus" aria-label="+">+</button>
+  </div>
+  <p class="modehint" id="noPlayer" hidden></p>
+  <button type="button" class="auto" id="autoBtn" hidden></button>
+</section>
+<p class="notice" id="micNotice" hidden data-i="micBlocked">המיקרופון חסום בתצוגה הזו. אפשר להעלות קובץ קול בכפתור ⤒, או לפתוח את המשחק באתר משלכם כדי להקליט ישירות.</p>
+
+<style>
+.band{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:2px solid var(--line);box-shadow:5px 5px 0 var(--shadow);padding:12px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:32px;font-weight:800}
+.card .role{color:var(--muted);font-size:14px;margin:2px 0 0}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.who{background:var(--stage);border:2px solid var(--line);padding:6px 8px;width:9.5em;font-size:14px}
+.who[hidden]{display:none}
+.row{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;position:relative}
+.row + .row{border-top:2px dashed var(--line);padding-top:10px}
+.spr{width:48px;height:48px;display:block}
+.spr.hit{animation:hit .14s steps(2)}
+@keyframes hit{50%{transform:translateY(-6px) scale(1.15)}}
+.row h3{font-size:24px;font-weight:800}
+.hintl{color:var(--muted);font-size:13px;margin:0}
+.st{font-size:12px;display:inline-block;margin-top:3px;padding:1px 6px;border:1px solid var(--line);color:var(--muted)}
+.st.mine{border-color:var(--mint);color:var(--mint)}
+.st[hidden]{display:none}
+.st.ex{background:none;border-color:var(--gold);color:var(--gold);padding:5px 9px;font-size:13px}
+.st.ex:active{background:var(--gold);color:var(--shadow)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.acts{display:flex;gap:6px}
+.ib{width:42px;height:42px;border:2px solid var(--line);background:var(--stage);font-size:17px;display:grid;place-items:center;padding:0}
+.ib.rec{border-color:var(--hot);color:var(--hot)}
+.row.recording .ib.rec{background:var(--hot);color:var(--shadow)}
+.meter{position:absolute;inset-inline:0;bottom:-6px;height:4px;background:var(--hot);transform-origin:inline-start;transform:scaleX(0)}
+[dir=rtl] .meter{transform-origin:right}
+[dir=ltr] .meter{transform-origin:left}
+.row.recording .meter{animation:fill var(--recms,1.5s) linear forwards}
+@keyframes fill{to{transform:scaleX(1)}}
+</style>
+<section class="band" id="band" aria-label="Band"></section>
+<input type="file" id="file" accept="audio/*" hidden>
+
+<style>
+.player{position:fixed;inset-inline:0;bottom:0;background:var(--shadow);border-top:3px solid var(--gold);padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.pin{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.songs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.songs button{flex:none;background:var(--panel);border:2px solid var(--line);padding:6px 10px;font-size:14px;white-space:nowrap}
+.songs button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{border:0;padding:10px;white-space:nowrap;font-family:var(--display);font-size:26px;font-weight:800;background:var(--gold);color:var(--shadow);box-shadow:4px 4px 0 #000}
+.big.alt{background:var(--mint)}
+.big:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.bar{height:6px;background:var(--panel)}
+.bar i{display:block;height:100%;width:0;background:var(--hot)}
+.msg{min-height:1.4em;margin:0;font-size:14px;color:var(--muted)}
+.msg.ok{color:var(--mint)}.msg.no{color:var(--hot)}
+</style>
+<section class="player" aria-label="Player">
+  <div class="pin">
+    <p class="msg" id="msg" data-i="pick">בחרו שיר ולחצו נגן.</p>
+    <div class="songs" id="songs"></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="ctl">
+      <button class="big" id="playBtn" type="button" data-i="playBtn">נגן</button>
+      <button class="big alt" id="guessBtn" type="button" data-i="guess">נחשו שיר</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+/*CORE-START*/
+// ---------- pure logic: runs in the browser and in Node tests ----------
+const NOTE_PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function noteToMidi(n){const m=/^([A-G])([#b]?)(-?\d)$/.exec(n);if(!m)throw new Error('bad note '+n);return 12*(+m[3]+1)+NOTE_PC[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)}
+const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function midiName(m){const r=Math.round(m);return NAMES[((r%12)+12)%12]+(Math.floor(r/12)-1)}
+function parseMelody(str){const ev=[];let t=0;for(const tok of str.split(/\s+/)){if(!tok||tok==='|')continue;const [n,d]=tok.split('/');const dur=d?parseFloat(d):1;if(n!=='r')ev.push({t,d:dur,m:noteToMidi(n)});t+=dur}return{ev,beats:t}}
+function barSums(str){return str.split('|').map(b=>b.trim()).filter(Boolean).map(b=>b.split(/\s+/).reduce((s,tok)=>s+(tok.includes('/')?parseFloat(tok.split('/')[1]):1),0))}
+function chordRoot(c){const m=/^([A-G])([#b]?)(m?)/.exec(c);return{pc:NOTE_PC[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0),minor:m[3]==='m'}}
+
+const SONGS=[
+{id:'twinkle',he:'נצנץ כוכב קטן',en:'Twinkle Twinkle',tempo:104,meter:4,
+ mel:'C4 C4 G4 G4 | A4 A4 G4/2 | F4 F4 E4 E4 | D4 D4 C4/2 | G4 G4 F4 F4 | E4 E4 D4/2 | G4 G4 F4 F4 | E4 E4 D4/2 | C4 C4 G4 G4 | A4 A4 G4/2 | F4 F4 E4 E4 | D4 D4 C4/2',
+ ch:'C F,C F,C G,C C,F C,G C,F C,G C F,C F,C G,C'},
+{id:'jacques',he:'אחינו יעקב',en:'Frère Jacques',tempo:116,meter:4,canon:2,repeat:2,
+ mel:'C4 D4 E4 C4 | C4 D4 E4 C4 | E4 F4 G4/2 | E4 F4 G4/2 | G4/.5 A4/.5 G4/.5 F4/.5 E4 C4 | G4/.5 A4/.5 G4/.5 F4/.5 E4 C4 | C4 G3 C4/2 | C4 G3 C4/2',
+ ch:'C C C C C C C C'},
+{id:'ode',he:'אודה לשמחה',en:'Ode to Joy',tempo:120,meter:4,
+ mel:'E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4/1.5 D4/.5 D4/2 | E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4/1.5 C4/.5 C4/2 | D4 D4 E4 C4 | D4 E4/.5 F4/.5 E4 C4 | D4 E4/.5 F4/.5 E4 D4 | C4 D4 G3/2 | E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4/1.5 C4/.5 C4/2',
+ ch:'C G C G C G C G,C G G,C G C,G C G C G,C'},
+{id:'king',he:'בהיכל מלך ההר',en:'Hall of the Mountain King',tempo:108,meter:4,repeat:2,
+ mel:'A3/.5 B3/.5 C4/.5 D4/.5 E4/.5 C4/.5 E4 | D#4/.5 B3/.5 D#4 D4/.5 A#3/.5 D4 | A3/.5 B3/.5 C4/.5 D4/.5 E4/.5 C4/.5 E4/.5 A4/.5 | G4/.5 E4/.5 C4/.5 E4/.5 G4/2',
+ ch:'Am B,Bb Am C'},
+{id:'elise',he:'לאליזה',en:'Für Elise',tempo:150,meter:3,drums:false,gstep:1,
+ mel:'r/2 E5/.5 D#5/.5 | E5/.5 D#5/.5 E5/.5 B4/.5 D5/.5 C5/.5 | A4 r/.5 C4/.5 E4/.5 A4/.5 | B4 r/.5 E4/.5 G#4/.5 B4/.5 | C5 r/.5 E4/.5 E5/.5 D#5/.5 | E5/.5 D#5/.5 E5/.5 B4/.5 D5/.5 C5/.5 | A4 r/.5 C4/.5 E4/.5 A4/.5 | B4 r/.5 E4/.5 C5/.5 B4/.5 | A4/2 r',
+ ch:'- - Am E Am - Am E Am'},
+{id:'bday',he:'יום הולדת שמח',en:'Happy Birthday',tempo:100,meter:3,
+ mel:'r/2 G4/.75 G4/.25 | A4 G4 C5 | B4/2 G4/.75 G4/.25 | A4 G4 D5 | C5/2 G4/.75 G4/.25 | G5 E5 C5 | B4 A4 F5/.75 F5/.25 | E5 C5 D5 | C5/3',
+ ch:'- C G G C C F C C'}
+];
+
+function buildSong(song){
+  const rep=song.repeat||1,one=parseMelody(song.mel),M=song.meter,bars1=Math.round(one.beats/M),chs=song.ch.split(/\s+/),gs=song.gstep||.5;
+  const ev=[],dr=[],tones=[];
+  for(let r=0;r<rep;r++){
+    const off=r*one.beats;let first=true;
+    for(const n of one.ev)ev.push({s:'mel',t:n.t+off,d:n.d,m:n.m});
+    for(let b=0;b<bars1;b++){
+      const t0=off+b*M,parts=chs[b].split(','),seg=M/parts.length,last=(r===rep-1&&b===bars1-1),half=(r*bars1+b)>=rep*bars1/2;
+      parts.forEach((c,i)=>{
+        if(c==='-')return;
+        const {pc,minor}=chordRoot(c),ts=t0+i*seg,root=36+pc,third=minor?3:4,pat=[0,7,12,12+third];
+        tones.push({t0:ts,t1:ts+seg,pcs:[pc%12,(pc+third)%12,(pc+7)%12]});
+        if(M===3&&parts.length===1){ev.push({s:'bass',t:ts,d:1,m:root},{s:'bass',t:ts+1,d:1,m:root+7},{s:'bass',t:ts+2,d:1,m:root+12})}
+        else if(seg>=4){ev.push({s:'bass',t:ts,d:2,m:root},{s:'bass',t:ts+2,d:2,m:root+7})}
+        else ev.push({s:'bass',t:ts,d:seg,m:root});
+        ev.push({s:'keys',t:ts,d:seg,m:60+pc+third},{s:'keys',t:ts,d:seg,m:60+pc+7});
+        for(let k=0;k*gs<seg-1e-9;k++)ev.push({s:'gtr',t:ts+k*gs,d:gs,m:48+pc+pat[k%4]});
+      });
+      if(song.drums!==false&&chs[b]!=='-'){
+        if(first||b%4===0)dr.push({s:'crash',t:t0});first=false;
+        if(M===4){
+          const fill=last||b%4===3;
+          dr.push({s:'kick',t:t0},{s:'kick',t:t0+2},{s:'snare',t:t0+1});
+          if(fill)dr.push({s:'tom',t:t0+3},{s:'tom',t:t0+3.5});else dr.push({s:'snare',t:t0+3});
+          if(half)for(let h=0;h<4;h++)dr.push({s:'ride',t:t0+h});else for(let h=0;h<4;h+=.5)dr.push({s:'hat',t:t0+h});
+        }else{
+          const cym=half?'ride':'hat';dr.push({s:'kick',t:t0});
+          if(last)dr.push({s:'tom',t:t0+1},{s:'tom',t:t0+2});
+          else{dr.push({s:cym,t:t0+1},{s:cym,t:t0+2});if(b%2)dr.push({s:'snare',t:t0+2})}
+        }
+      }
+    }
+  }
+  let beats=one.beats*rep;const mel=ev.filter(e=>e.s==='mel');
+  if(song.canon){const sh=song.canon*M;for(const n of mel)ev.push({s:'trp',t:n.t+sh,d:n.d,m:n.m});beats+=sh}
+  else for(const n of mel){const c=tones.find(q=>n.t>=q.t0-1e-9&&n.t<q.t1-1e-9);if(!c)continue;let m=n.m-3;while(m>n.m-10&&!c.pcs.includes(((m%12)+12)%12))m--;ev.push({s:'trp',t:n.t,d:n.d,m})}
+  return{ev,dr,beats};
+}
+function median(a){const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]}
+// Shift a part by whole octaves so it sits near the recorded voice's own pitch times `target`.
+function partShift(notes,baseMidi,target){return 12*Math.round((baseMidi+12*Math.log2(target)-median(notes))/12)}
+
+// ---------- sample processing ----------
+function trimSample(x,sr,maxSec){
+  let mean=0;for(let i=0;i<x.length;i++)mean+=x[i];mean/=x.length||1;
+  const win=Math.max(1,Math.floor(sr*.01)),nW=Math.floor(x.length/win),rms=new Float32Array(nW);let peak=0;
+  for(let w=0;w<nW;w++){let s=0;for(let i=0;i<win;i++){const v=x[w*win+i]-mean;s+=v*v}rms[w]=Math.sqrt(s/win);if(rms[w]>peak)peak=rms[w]}
+  if(peak<.004)return null;
+  const th=Math.max(.003,peak*.12);let a=0,b=nW-1;while(a<nW&&rms[a]<th)a++;while(b>a&&rms[b]<th)b--;
+  const s0=Math.max(0,(a-1)*win),e0=Math.min(x.length,(b+3)*win,s0+Math.floor(maxSec*sr));
+  if(e0-s0<.05*sr)return null;
+  const out=new Float32Array(e0-s0);let pk=0;
+  for(let i=0;i<out.length;i++){out[i]=x[s0+i]-mean;const v=Math.abs(out[i]);if(v>pk)pk=v}
+  const g=.9/(pk||1),fi=Math.floor(.004*sr),fo=Math.floor(.025*sr),n=out.length;
+  for(let i=0;i<n;i++){let e=g;if(i<fi)e*=i/fi;if(i>n-fo)e*=(n-i)/fo;out[i]*=e}
+  return out;
+}
+function detectPitch(x,sr){
+  const W=sr>=32000?2048:1024;if(x.length<W)return null;
+  const maxTau=Math.min(Math.floor(sr/70),(W>>1)+(W>>3)),nF=Math.min(20,Math.floor((x.length-W)/(W>>1))+1),found=[];let tried=0;
+  const nsdf=new Float32Array(maxTau+2);
+  for(let f=0;f<nF;f++){
+    const p=nF===1?0:Math.floor(f*(x.length-W)/(nF-1));
+    let e=0;for(let i=0;i<W;i++)e+=x[p+i]*x[p+i];if(Math.sqrt(e/W)<.03)continue;tried++;
+    for(let tau=1;tau<=maxTau+1;tau++){let ac=0,m=0;for(let i=0,L=W-tau;i<L;i++){const u=x[p+i],v=x[p+i+tau];ac+=u*v;m+=u*u+v*v}nsdf[tau]=m>0?2*ac/m:0}
+    let tau=1;while(tau<=maxTau&&nsdf[tau]>0)tau++;
+    const peaks=[];let best=-1,bi=-1;
+    for(;tau<=maxTau;tau++){
+      if(nsdf[tau]>0){if(nsdf[tau]>best&&nsdf[tau]>=nsdf[tau-1]&&nsdf[tau]>=nsdf[tau+1]){best=nsdf[tau];bi=tau}}
+      else if(bi>0){peaks.push([bi,best]);best=-1;bi=-1}
+    }
+    if(bi>0)peaks.push([bi,best]);
+    if(!peaks.length)continue;
+    const top=Math.max(...peaks.map(q=>q[1]));if(top<.6)continue;
+    const pick=peaks.find(q=>q[1]>=.9*top),t=pick[0],y0=nsdf[t-1],y1=nsdf[t],y2=nsdf[t+1],den=y0-2*y1+y2,ti=t+(den?(y0-y2)/(2*den):0),hz=sr/ti;
+    if(hz>=70&&hz<=1000)found.push(hz);
+  }
+  if(found.length<2||found.length<.35*tried)return null;
+  return median(found);
+}
+function processSample(x,sr,pitched,maxSec){
+  const d=trimSample(x,sr,maxSec||(pitched?1.6:.5));if(!d)return null;
+  const f0=pitched?detectPitch(d,sr):null,snd={data:d,sr,f0,midi:f0?69+12*Math.log2(f0/440):null,loop:false,ls:0,le:0};
+  if(pitched&&d.length>.3*sr){
+    const ls=Math.floor(d.length*.35);let le=Math.floor(d.length*.8);
+    if(f0){const per=sr/f0;le=Math.round(ls+Math.max(1,Math.round((le-ls)/per))*per)}
+    const xf=Math.min(Math.floor(.03*sr),ls,le-ls-1);
+    if(xf>8&&le<d.length){for(let i=0;i<xf;i++){const a=i/xf,k=le-xf+i;d[k]=d[k]*(1-a)+d[ls-xf+i]*a}snd.loop=true;snd.ls=ls;snd.le=le}
+  }
+  return snd;
+}
+// ---------- built-in example sounds (clearly labelled as examples in the UI) ----------
+function synthVoice(sr,f,formants,dur){
+  const n=Math.floor(sr*dur),o=new Float32Array(n),H=Math.min(24,Math.floor(4000/f)),amp=[];
+  for(let h=1;h<=H;h++){let a=.04;for(const F of formants)a+=Math.exp(-Math.pow((h*f-F)/160,2));amp.push(a/Math.sqrt(h))}
+  let ph=0;for(let i=0;i<n;i++){const t=i/sr;ph+=2*Math.PI*f*(1+.006*Math.sin(2*Math.PI*5*t))/sr;let s=0;for(let h=1;h<=H;h++)s+=amp[h-1]*Math.sin(h*ph);o[i]=s*Math.min(1,t/.04)*Math.min(1,(dur-t)/.12)}
+  return o;
+}
+function synthDrum(sr,kind){
+  const dur={kick:.32,snare:.22,hat:.07,tom:.3,crash:1,ride:.6}[kind],n=Math.floor(sr*dur),o=new Float32Array(n);let seed=12345,ph=0,prev=0;
+  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/2147483648-1};
+  for(let i=0;i<n;i++){const t=i/sr,k=t/dur;let s=0;
+    if(kind==='kick'){ph+=2*Math.PI*(45+90*Math.exp(-t*30))/sr;s=Math.sin(ph)*Math.exp(-t*9)}
+    else if(kind==='tom'){ph+=2*Math.PI*(110+90*Math.exp(-t*14))/sr;s=Math.sin(ph)*Math.exp(-t*8)}
+    else if(kind==='snare'){ph+=2*Math.PI*185/sr;s=(.75*rnd()+.4*Math.sin(ph))*Math.exp(-t*18)}
+    else if(kind==='crash'){const w=rnd();s=(w-prev)*Math.exp(-t*4.5);prev=w}
+    else if(kind==='ride'){const w=rnd();let m=0;for(const q of [1,1.47,2.09,2.56,3.4])m+=Math.sin(2*Math.PI*420*q*t);s=(.16*m+.25*(w-prev))*Math.exp(-t*7);prev=w}
+    else{const w=rnd();s=(w-prev)*Math.exp(-t*60);prev=w}
+    o[i]=s*(1-k*k*k)}
+  return o;
+}
+const DEMO={mel:sr=>synthVoice(sr,262,[800,1150,2900],.9),trp:sr=>synthVoice(sr,330,[1000,1500,2800],.9),gtr:sr=>{const o=synthVoice(sr,196,[600,1500,2500],.9);for(let i=0;i<o.length;i++)o[i]*=Math.exp(-3*i/sr);return o},keys:sr=>synthVoice(sr,196,[350,800,2400],.9),bass:sr=>synthVoice(sr,131,[500,900,2500],.9),
+  kick:sr=>synthDrum(sr,'kick'),snare:sr=>synthDrum(sr,'snare'),hat:sr=>synthDrum(sr,'hat'),tom:sr=>synthDrum(sr,'tom'),crash:sr=>synthDrum(sr,'crash'),ride:sr=>synthDrum(sr,'ride')};
+const SPRITES={
+mic:['................','.....kkkkkk.....','....ksgsgsgk....','....kgsgsgsk....','....ksgsgsgk....','....kgsgsgsk....','.....kkkkkk.....','......krrk......','......kggk......','......kggk......','......kggk......','......kggk......','......kggk......','......kggk......','.......kk.......','................'],
+guitar:['.......kk.......','......kyyk......','......kyyk......','.......dd.......','.......dd.......','.......dd.......','.....kkddkk.....','....kooddook....','....kookkook....','.....kokkok.....','...kkooddookk...','..kooooddooook..','..kooooddooook..','..kooooooooook..','...kkooooookk...','.....kkkkkk.....'],
+crash:['................','................','.......kk.......','......yyyy......','..yyyyyyyyyyyy..','yyyyyyyyyyyyyyyy','..yyyyyyyyyyyy..','.......gg.......','.......gg.......','.......gg.......','.......gg.......','.......gg.......','.......gg.......','......gggg......','....gggggggg....','...gg......gg...'],
+ride:['................','..............d.','.............d..','......kkkk..d...','...oooooooooo...','.oooooooooooooo.','oooosooooooosooo','.oooooooooooooo.','...oooooooooo...','.......gg.......','.......gg.......','.......gg.......','.......gg.......','......gggg......','....gggggggg....','...gg......gg...'],
+trumpet:['................','................','................','.............yy.','....k.k.k...yyy.','....y.y.y..yyyy.','kyyyyyyyyyyyyyy.','kyyyyyyyyyyyyyy.','....y.y.y..yyyy.','...yyyyyyy..yyy.','...y.y.y.y...yy.','...yyyyyyy......','................','................','................','................'],
+keys:['................','................','................','................','kkkkkkkkkkkkkkkk','kwwkwwkwwswwkwwk','kwwkwwkwwswwkwwk','kwwkwwkwwswwkwwk','kwwkwwkwwswwkwwk','kwwswwswwswwswwk','kwwswwswwswwswwk','kwwswwswwswwswwk','kkkkkkkkkkkkkkkk','................','................','................'],
+bass:['.......kk.......','......kggk......','......kggk......','.......dd.......','.......dd.......','.......dd.......','.......dd.......','.......dd.......','.....kkddkk.....','....kbbddbbk....','...kbbbddbbbk...','...kbbbwwbbbk...','...kbbbwwbbbk...','...kbbbbbbbbk...','....kbbbbbbk....','.....kkkkkk.....'],
+kick:['................','.....kkkkkk.....','...kkwwwwwwkk...','..kwwwwwwwwwwk..','.krwwwwwwwwwwrk.','.krwwwwwwwwwwrk.','krwwwwwwwwwwwwrk','krwwwwwkkwwwwwrk','krwwwwwkkwwwwwrk','krwwwwwwwwwwwwrk','.krwwwwwwwwwwrk.','.krwwwwwwwwwwrk.','..kwwwwwwwwwwk..','...kkwwwwwwkk...','..gk.kkkkkk.kg..','.gg..........gg.'],
+snare:['................','.o............o.','..o..........o..','...o........o...','....o......o....','..kkkkkkkkkkkk..','.kwwwwwwwwwwwwk.','.kkkkkkkkkkkkkk.','.kbsbbsbbsbbsbk.','.kbsbbsbbsbbsbk.','.kbsbbsbbsbbsbk.','.kkkkkkkkkkkkkk.','......kggk......','.......gg.......','.....gggggg.....','....gg....gg....'],
+hat:['................','.......gg.......','.......gg.......','..yyyyyyyyyyyy..','.yyyyyyyyyyyyyy.','..kkkkkkkkkkkk..','.yyyyyyyyyyyyyy.','..yyyyyyyyyyyy..','.......gg.......','.......gg.......','.......gg.......','.......gg.......','.......gg.......','......gggg......','....gggggggg....','...gg......gg...'],
+tom:['................','....kkkkkkkk....','..kkwwwwwwwwkk..','.kwwwwwwwwwwwwk.','.kwwwwwwwwwwwwk.','.kkkwwwwwwwwkkk.','.kppkkkkkkkkppk.','.kppppppppppppk.','.kpspppspppsppk.','.kpspppspppsppk.','.kppppppppppppk.','.kppppppppppppk.','..kkppppppppkk..','....kkkkkkkk....','................','................']};
+/*CORE-END*/
+if(typeof module!=='undefined'&&typeof document==='undefined')module.exports={SONGS,barSums,buildSong,parseMelody,processSample,detectPitch,DEMO,SPRITES,partShift,midiName};
+</script>
+
+<script>
+(function(){
+const PAL={k:'#17112b',w:'#f6efe2',r:'#ff5d73',y:'#ffc94d',g:'#9aa0b5',b:'#4fa3ff',o:'#e8a15a',d:'#8a5a3c',s:'#d9deea',p:'#b07cff'};
+const T={he:{tagline:'מקליטים צליל בפה לכל כלי, והלהקה מנגנת שיר בקולות שלכם.',solo:'לבד',party:'חבורה',soloHint:'אתם מקליטים את כל הכלים בעצמכם.',partyHint:'כלי אחד לכל אחד: כותבים שם, מקליטים ומעבירים את הטלפון.',
+ micBlocked:'המיקרופון חסום בתצוגה הזו. אפשר להעלות קובץ קול בכפתור ⤒, או לפתוח את המשחק באתר משלכם כדי להקליט ישירות.',
+ mel:'שירה',melRole:'המנגינה הראשית, בקול שלכם',trp:'חצוצרה',trpRole:'קול שני שמלווה את המנגינה',gtr:'גיטרה',gtrRole:'פריטה על האקורדים',keys:'קלידים',keysRole:'אקורדים ארוכים ברקע',bass:'בס',bassRole:'הצלילים הנמוכים',drums:'תופים',drumsRole:'שישה צלילים שונים לקצב',crash:'קראש',ride:'רייד',hcrash:'ארוך ורועש: "פשששש"',hride:'מתכתי: "טינג"',howMany:'כמה אתם?',noPlayer:'בלי נגן:',autoOn:'ליווי אוטומטי: פועל',autoOff:'ליווי אוטומטי: כבוי',
+ kick:'בס דראם',snare:'סנר',hat:'היי-האט',tom:'טם',hPitch:'צליל ארוך, למשל "אאאה"',hkick:'נמוך וקצר: "בום"',hsnare:'חד: "קה" או "פּשׁ"',hhat:'קצרצר: "טס"',htom:'עגול: "דוּם"',
+ demo:'שמעו דוגמה',mine:'הוקלט',nopitch:'בלי תו ברור',who:'מי מנגן?',recA:'הקלט',playA:'השמע',upA:'העלה קובץ',
+ pick:'בחרו שיר ולחצו נגן.',playBtn:'נגן',stop:'עצור',guess:'נחשו שיר',guessing:'איזה שיר זה? לחצו על השם שלו.',right:'נכון! זה היה',wrong:'לא, נסו שוב.',
+ recording:'מקליט…',silent:'לא שמענו כלום. נסו שוב, קרוב יותר למיקרופון.',badfile:'לא הצלחנו לקרוא את הקובץ הזה.',saved:'נשמר.'},
+en:{tagline:'Record a mouth sound for each instrument, and the band plays a song in your voices.',solo:'Solo',party:'Group',soloHint:'You record every instrument yourself.',partyHint:'One instrument each: type a name, record, pass the phone.',
+ micBlocked:'The microphone is blocked in this view. Upload a sound file with the ⤒ button, or open the game on your own site to record directly.',
+ mel:'Vocals',melRole:'The main melody, in your voice',trp:'Trumpet',trpRole:'A second voice under the melody',gtr:'Guitar',gtrRole:'Picks through the chords',keys:'Keys',keysRole:'Long chords in the background',bass:'Bass',bassRole:'The low notes',drums:'Drums',drumsRole:'Six different sounds for the beat',crash:'Crash',ride:'Ride',hcrash:'Long and noisy: "pshhhh"',hride:'Metallic: "ting"',howMany:'How many players?',noPlayer:'No player:',autoOn:'Auto backing: on',autoOff:'Auto backing: off',
+ kick:'Kick',snare:'Snare',hat:'Hi-hat',tom:'Tom',hPitch:'A long sound, like "aaah"',hkick:'Low and short: "boom"',hsnare:'Sharp: "kah" or "psh"',hhat:'Tiny: "tss"',htom:'Round: "doom"',
+ demo:'Hear an example',mine:'Recorded',nopitch:'no clear note',who:'Who plays?',recA:'Record',playA:'Listen',upA:'Upload file',
+ pick:'Pick a song and press Play.',playBtn:'Play',stop:'Stop',guess:'Guess',guessing:'Which song is this? Tap its name.',right:'Correct! It was',wrong:'No, try again.',
+ recording:'Recording…',silent:'We heard nothing. Try again, closer to the microphone.',badfile:'We could not read that file.',saved:'Saved.'}};
+const INSTR=[{id:'mel',sounds:['mel']},{id:'trp',sounds:['trp']},{id:'gtr',sounds:['gtr']},{id:'keys',sounds:['keys']},{id:'bass',sounds:['bass']},{id:'drums',sounds:['kick','snare','hat','tom','crash','ride']}];
+const PRIO=['mel','drums','bass','gtr','trp','keys'],PARTS=['mel','trp','gtr','keys','bass'],MAXSEC={crash:1.2,ride:.9};
+const shown=()=>S.mode==='party'?INSTR.filter(i=>PRIO.indexOf(i.id)<S.n):INSTR;
+const PITCHED={mel:1,trp:1,gtr:1,keys:1,bass:1},SPR={mel:'mic',trp:'trumpet',gtr:'guitar',keys:'keys',bass:'bass',kick:'kick',snare:'snare',hat:'hat',tom:'tom',crash:'crash',ride:'ride'};
+const VOL={mel:.9,trp:.45,gtr:.38,keys:.26,bass:.7,kick:.95,snare:.7,hat:.3,tom:.75,crash:.45,ride:.32},TARGET={mel:1,trp:1.4,gtr:1,keys:1,bass:.5};
+const $=id=>document.getElementById(id);
+const S={lang:'he',mode:'solo',song:'twinkle',sounds:{},demo:{},mine:{},names:{},playing:false,guess:null,n:4,auto:true};
+try{const p=JSON.parse(localStorage.getItem('kolactive')||'{}');if(T[p.lang])S.lang=p.lang;if(p.mode)S.mode=p.mode;if(p.names)S.names=p.names;if(p.n>=2&&p.n<=6)S.n=p.n;if(p.auto===false)S.auto=false}catch(e){}
+const save=()=>{try{localStorage.setItem('kolactive',JSON.stringify({lang:S.lang,mode:S.mode,names:S.names,n:S.n,auto:S.auto}))}catch(e){}};
+const t=k=>T[S.lang][k]||k;
+let ctx=null,master=null,live=[],raf=0,msgKind='';
+
+function say(text,kind){const m=$('msg');m.textContent=text;m.className='msg'+(kind?' '+kind:'');msgKind=kind||''}
+function drawSprite(cv,name){cv.width=16;cv.height=16;const c=cv.getContext('2d'),g=SPRITES[name];for(let y=0;y<16;y++)for(let x=0;x<16;x++){const ch=g[y][x];if(ch!=='.'){c.fillStyle=PAL[ch];c.fillRect(x,y,1,1)}}}
+function statusOf(id){if(!S.mine[id])return{txt:t('demo'),mine:false};const s=S.sounds[id];let x=t('mine');if(PITCHED[id])x+=' · '+(s&&s.f0?midiName(s.midi):t('nopitch'));return{txt:x,mine:true}}
+
+function render(){
+  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='he'?'rtl':'ltr';
+  $('mark').innerHTML=S.lang==='he'?'<b>קול</b>אקטיב<i>.</i>':'<b>Kol</b>Active<i>.</i>';
+  $('langBtn').textContent=S.lang==='he'?'EN':'עב';
+  document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});
+  $('modeSolo').setAttribute('aria-pressed',S.mode==='solo');$('modeParty').setAttribute('aria-pressed',S.mode==='party');
+  $('modeHint').textContent=t(S.mode==='solo'?'soloHint':'partyHint');
+  $('playBtn').textContent=t(S.playing?'stop':'playBtn');
+  const party=S.mode==='party',act=shown(),rest=INSTR.filter(i=>!act.includes(i));
+  $('grp').hidden=!party;$('nVal').textContent=S.n;$('noPlayer').hidden=$('autoBtn').hidden=!party||!rest.length;
+  $('noPlayer').textContent=t('noPlayer')+' '+rest.map(i=>t(i.id)).join(', ');$('autoBtn').textContent=t(S.auto?'autoOn':'autoOff');$('autoBtn').setAttribute('aria-pressed',S.auto);
+  const band=$('band');band.textContent='';
+  for(const ins of act){
+    const card=document.createElement('article');card.className='card';
+    const head=document.createElement('div');head.className='chead';
+    const tt=document.createElement('div');tt.innerHTML='<h2></h2><p class="role"></p>';tt.firstChild.textContent=t(ins.id);tt.lastChild.textContent=t(ins.id+'Role');
+    const who=document.createElement('input');who.className='who';who.id='who-'+ins.id;who.placeholder=t('who');who.setAttribute('aria-label',t('who'));who.maxLength=14;who.value=S.names[ins.id]||'';who.hidden=S.mode!=='party';
+    who.addEventListener('input',()=>{S.names[ins.id]=who.value;save()});
+    head.append(tt,who);card.append(head);
+    for(const id of ins.sounds){
+      const row=document.createElement('div');row.className='row';row.id='row-'+id;
+      const cv=document.createElement('canvas');cv.className='spr px';cv.id='spr-'+id;drawSprite(cv,SPR[id]);
+      const mid=document.createElement('div'),st=statusOf(id);
+      if(ins.sounds.length>1){const h=document.createElement('h3');h.textContent=t(id);mid.append(h)}
+      const hp=document.createElement('p');hp.className='hintl';hp.textContent=t(PITCHED[id]?'hPitch':'h'+id);
+      const ex=document.createElement('button');ex.type='button';ex.className='st ex';ex.textContent='▶ '+t('demo');ex.addEventListener('click',()=>preview(id,true));
+      const chip=document.createElement('span');chip.className='st mine';chip.id='st-'+id;chip.textContent=st.txt;chip.hidden=!st.mine;const chips=document.createElement('div');chips.className='chips';chips.append(ex,chip);mid.append(hp,chips);
+      const acts=document.createElement('div');acts.className='acts';
+      const mk=(cls,label,sym,fn)=>{const b=document.createElement('button');b.type='button';b.className='ib '+cls;b.setAttribute('aria-label',label+' · '+t(id));b.textContent=sym;b.addEventListener('click',fn);return b};
+      acts.append(mk('rec',t('recA'),'●',()=>record(id)),mk('',t('playA'),'▶',()=>preview(id)),mk('',t('upA'),'⤒',()=>{upTarget=id;$('file').click()}));
+      const meter=document.createElement('i');meter.className='meter';
+      row.append(cv,mid,acts,meter);card.append(row);
+    }
+    band.append(card);
+  }
+  const sg=$('songs');sg.textContent='';
+  for(const s of SONGS){const b=document.createElement('button');b.type='button';b.textContent=s[S.lang];b.setAttribute('aria-pressed',!S.guess&&S.song===s.id);b.addEventListener('click',()=>pickSong(s.id));sg.append(b)}
+  if(!msgKind)say(t(S.guess?'guessing':'pick'));
+}
+
+// ---------- audio ----------
+function audio(){
+  if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();master=ctx.createGain();master.gain.value=.8;const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination)}
+  if(ctx.state==='suspended')ctx.resume();
+  for(const id in DEMO){if(!S.demo[id])S.demo[id]=processSample(DEMO[id](ctx.sampleRate),ctx.sampleRate,!!PITCHED[id],MAXSEC[id]);if(!S.sounds[id])S.sounds[id]=S.demo[id]}
+  return ctx;
+}
+function bufOf(s){if(!s.buf||s.buf.sampleRate!==ctx.sampleRate){s.buf=ctx.createBuffer(1,s.data.length,s.sr);s.buf.getChannelData(0).set(s.data)}return s.buf}
+function hit(id,when,dur,rate,vol,snd){
+  const s=snd||S.sounds[id];if(!s)return;const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=bufOf(s);src.playbackRate.value=rate;
+  if(s.loop&&dur!=null){src.loop=true;src.loopStart=s.ls/s.sr;src.loopEnd=s.le/s.sr}
+  const len=dur!=null?dur:s.data.length/s.sr/rate;
+  g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(vol,when+.012);g.gain.setValueAtTime(vol,when+Math.max(.02,len-.03));g.gain.linearRampToValueAtTime(0,when+len+.05);
+  src.connect(g);g.connect(master);src.start(when);src.stop(when+len+.08);live.push(src);
+}
+function preview(id,demo){audio();if(S.playing)stop();const now=ctx.currentTime+.05,snd=demo?S.demo[id]:undefined;
+  if(PITCHED[id])[0,4,7,12].forEach((st,i)=>hit(id,now+i*.28,.24,Math.pow(2,st/12),.8,snd));else hit(id,now,null,1,.9,snd);
+  bump(id)}
+function bump(id){const e=$('spr-'+id);if(!e)return;e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}
+
+let upTarget=null,busy=false;
+async function decode(ab){return new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)})}
+async function ingest(id,ab){
+  let buf;try{buf=await decode(ab)}catch(e){say(t('badfile'),'no');return}
+  let x=buf.getChannelData(0);if(buf.numberOfChannels>1){const y=buf.getChannelData(1),m=new Float32Array(x.length);for(let i=0;i<m.length;i++)m[i]=(x[i]+y[i])/2;x=m}
+  const snd=processSample(new Float32Array(x),buf.sampleRate,!!PITCHED[id],MAXSEC[id]);
+  if(!snd){say(t('silent'),'no');return}
+  S.sounds[id]=snd;S.mine[id]=true;const st=statusOf(id),chip=$('st-'+id);chip.textContent=st.txt;chip.hidden=false;say(t('saved'),'ok');preview(id);
+}
+async function record(id){
+  if(busy)return;audio();if(S.playing)stop();
+  let stream;
+  try{if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('unsupported');stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch(e){$('micNotice').hidden=false;$('micNotice').scrollIntoView({block:'center',behavior:'smooth'});return}
+  busy=true;const ms=PITCHED[id]?1800:MAXSEC[id]?1500:1000,row=$('row-'+id),chunks=[];
+  const rec=new MediaRecorder(stream);rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=async()=>{stream.getTracks().forEach(tr=>tr.stop());row.classList.remove('recording');busy=false;
+    const ab=await new Blob(chunks,{type:rec.mimeType}).arrayBuffer();ingest(id,ab)};
+  row.style.setProperty('--recms',ms+'ms');row.classList.add('recording');say(t('recording'),'no');rec.start();setTimeout(()=>{if(rec.state!=='inactive')rec.stop()},ms);
+}
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!upTarget)return;audio();ingest(upTarget,await f.arrayBuffer())});
+
+// ---------- playing a song ----------
+let timeline=[],tIdx=0,tStart=0,tEnd=0;
+function play(songId){
+  audio();stop();const song=SONGS.find(s=>s.id===songId),arr=buildSong(song),spb=60/song.tempo,t0=ctx.currentTime+.15;timeline=[];
+  const on={};for(const i of (S.mode==='party'&&!S.auto&&!S.guess?shown():INSTR))for(const q of i.sounds)on[q]=1;
+  for(const part of PARTS){
+    const ev=arr.ev.filter(e=>e.s===part);if(!ev.length||!on[part])continue;const s=S.sounds[part],base=s.midi!=null?s.midi:60,sh=partShift(ev.map(e=>e.m),base,TARGET[part]);
+    for(const e of ev){const rate=Math.min(2.6,Math.max(.38,Math.pow(2,(e.m+sh-base)/12)));hit(part,t0+e.t*spb,e.d*spb*.92,rate,VOL[part]);timeline.push([t0+e.t*spb,part])}
+  }
+  for(const d of arr.dr){if(!on[d.s])continue;hit(d.s,t0+d.t*spb,null,1,VOL[d.s]);timeline.push([t0+d.t*spb,d.s])}
+  timeline.sort((a,b)=>a[0]-b[0]);tIdx=0;tStart=t0;tEnd=t0+arr.beats*spb+.3;S.playing=true;$('playBtn').textContent=t('stop');tick();
+}
+function tick(){
+  if(!S.playing)return;const now=ctx.currentTime;
+  while(tIdx<timeline.length&&timeline[tIdx][0]<=now){bump(timeline[tIdx][1]);tIdx++}
+  $('prog').style.width=Math.min(100,Math.max(0,(now-tStart)/(tEnd-tStart)*100))+'%';
+  if(now>=tEnd){stop();return}raf=requestAnimationFrame(tick);
+}
+function stop(){for(const s of live){try{s.stop()}catch(e){}}live=[];S.playing=false;cancelAnimationFrame(raf);$('prog').style.width='0';$('playBtn').textContent=t('playBtn')}
+function pickSong(id){
+  if(S.guess){if(id===S.guess){const s=SONGS.find(x=>x.id===id);S.song=id;S.guess=null;msgKind='x';render();say(t('right')+' '+s[S.lang]+'.','ok')}else say(t('wrong'),'no');return}
+  S.song=id;msgKind='';render();
+}
+$('playBtn').addEventListener('click',()=>{if(S.playing){stop();return}play(S.guess||S.song)});
+$('guessBtn').addEventListener('click',()=>{const pool=SONGS.filter(s=>s.id!==S.guess);S.guess=pool[Math.floor(Math.random()*pool.length)].id;msgKind='';render();play(S.guess)});
+$('langBtn').addEventListener('click',()=>{S.lang=S.lang==='he'?'en':'he';msgKind='';save();render()});
+$('modeSolo').addEventListener('click',()=>{S.mode='solo';save();render()});
+$('modeParty').addEventListener('click',()=>{S.mode='party';save();render()});
+$('nMinus').addEventListener('click',()=>{S.n=Math.max(2,S.n-1);save();render()});
+$('nPlus').addEventListener('click',()=>{S.n=Math.min(6,S.n+1);save();render()});
+$('autoBtn').addEventListener('click',()=>{S.auto=!S.auto;save();render()});
+window.claude?.hot?.snapshot?.(()=>({lang:S.lang,mode:S.mode,song:S.song}));
+render();
+})();
+</script>
+</body>
+</html>
